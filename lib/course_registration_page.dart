@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'app_colors.dart';
 
 enum CourseRegistrationState {
@@ -9,6 +8,36 @@ enum CourseRegistrationState {
   prerequisiteBlocked,
   closed,
 }
+
+class TimetableTrack {
+  final String id;
+  final String level;
+  final List<List<String>> days;
+
+  const TimetableTrack({
+    required this.id,
+    required this.level,
+    required this.days,
+  });
+}
+
+const List<TimetableTrack> kTimetableTracks = [
+  TimetableTrack(
+    id: '2.1',
+    level: 'HND',
+    days: [
+      ['Data Structures & Algorithms', 'Computer Architecture & Assembly'],
+      [
+        'Object-Oriented Programming (Java)',
+        'Technical Communication & French',
+      ],
+      [
+        'Advanced Calculus & Real Analysis',
+        'Database Management Systems (SQL)',
+      ],
+    ],
+  ),
+];
 
 class CourseOfferingItem {
   final String code;
@@ -33,11 +62,15 @@ class CourseOfferingItem {
 class CourseRegistrationPage extends StatefulWidget {
   const CourseRegistrationPage({
     super.key,
+    this.track,
     this.initialRegisteredCodes,
     this.registrationClosed = false,
     this.hasFeeRestriction = false,
   });
 
+  /// The student's program. Later this comes from the student's profile/backend.
+  /// If null, HND Software Engineering is used for now.
+  final TimetableTrack? track;
   final Set<String>? initialRegisteredCodes;
   final bool registrationClosed;
   final bool hasFeeRestriction;
@@ -51,90 +84,63 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
   static const String registrationDeadline =
       'Deadline: 15 November 2026 • 23:59 GMT+1';
 
+  // The timetable has no credits, so every course uses this placeholder value.
+  // Replace with real values once the backend sends credits.
+  static const int _placeholderCredits = 3;
+
+  late final List<CourseOfferingItem> _allEligibleCourses;
   late Set<String> _registeredCourseCodes;
   late Set<String> _selectedCourseCodes;
   bool _isSubmitting = false;
 
-  final List<CourseOfferingItem> _allEligibleCourses = const [
-    CourseOfferingItem(
-      code: 'SWE201',
-      title: 'Data Structures & Algorithms',
-      credits: 4,
-      prerequisite: 'SWE101 (Intro to Programming)',
-      lecturer: 'Dr. Paul F. Tiku',
-      state: CourseRegistrationState.registered,
-    ),
-    CourseOfferingItem(
-      code: 'SWE203',
-      title: 'Object-Oriented Programming (Java)',
-      credits: 4,
-      prerequisite: 'SWE101 (Intro to Programming)',
-      lecturer: 'Engr. Divine Mbella',
-      state: CourseRegistrationState.registered,
-    ),
-    CourseOfferingItem(
-      code: 'CEF205',
-      title: 'Computer Architecture & Assembly',
-      credits: 4,
-      prerequisite: 'PHY102 (Electricity & Magnetism)',
-      lecturer: 'Dr. Marie Ngu',
-      state: CourseRegistrationState.registered,
-    ),
-    CourseOfferingItem(
-      code: 'MAT201',
-      title: 'Advanced Calculus & Real Analysis',
-      credits: 4,
-      prerequisite: 'MAT101 (Linear Algebra & Calculus)',
-      lecturer: 'Prof. Fonkeng Joseph',
-      state: CourseRegistrationState.available,
-    ),
-    CourseOfferingItem(
-      code: 'ENG203',
-      title: 'Technical Communication & French',
-      credits: 4,
-      prerequisite: null,
-      lecturer: 'Mme. Clarisse Eyenga',
-      state: CourseRegistrationState.available,
-    ),
-    CourseOfferingItem(
-      code: 'ICT207',
-      title: 'Database Management Systems (SQL)',
-      credits: 4,
-      prerequisite: null,
-      lecturer: 'Dr. Jean-Pierre Ndongo',
-      state: CourseRegistrationState.available,
-    ),
-    CourseOfferingItem(
-      code: 'SWE205',
-      title: 'Advanced Software Testing & QA',
-      credits: 4,
-      prerequisite: 'SWE201 (Data Structures)',
-      lecturer: 'Dr. Paul F. Tiku',
-      state: CourseRegistrationState.prerequisiteBlocked,
-      blockedReason: 'Requires SWE201 to be completed and graded first.',
-    ),
-    CourseOfferingItem(
-      code: 'ICT209',
-      title: 'Special Topics in Artificial Intelligence',
-      credits: 4,
-      prerequisite: null,
-      lecturer: 'Guest Lecturer',
-      state: CourseRegistrationState.closed,
-      blockedReason: 'Cohort quota full (60/60 Students enrolled).',
-    ),
-  ];
+  /// Builds the course list for one program from the timetable data.
+  /// Codes are generated placeholders (e.g. HND21-01), not real school codes.
+  List<CourseOfferingItem> _coursesFromTrack(TimetableTrack track) {
+    final prefix =
+        '${track.level == 'Certification' ? 'CERT' : track.level}${track.id.replaceAll('.', '')}';
+
+    final titles = <String>[];
+    for (final day in track.days) {
+      for (final title in day) {
+        if (!titles.contains(title)) titles.add(title);
+      }
+    }
+
+    return [
+      for (var i = 0; i < titles.length; i++)
+        CourseOfferingItem(
+          code: '$prefix-${(i + 1).toString().padLeft(2, '0')}',
+          title: titles[i],
+          credits: _placeholderCredits,
+          lecturer: 'To be assigned',
+          state: CourseRegistrationState.available,
+        ),
+    ];
+  }
 
   @override
   void initState() {
     super.initState();
-    _registeredCourseCodes = widget.initialRegisteredCodes ?? {'SWE201', 'SWE203', 'CEF205'};
-    _selectedCourseCodes = {'MAT201', 'ENG203', 'ICT207'};
+    final track = widget.track ?? kTimetableTracks.first;
+    _allEligibleCourses = _coursesFromTrack(track);
+    _registeredCourseCodes = {
+      ...?widget.initialRegisteredCodes,
+      for (final course in _allEligibleCourses)
+        if (course.state == CourseRegistrationState.registered) course.code,
+    };
+    _selectedCourseCodes = {
+      for (final course in _allEligibleCourses)
+        if (course.state == CourseRegistrationState.selected &&
+            !_registeredCourseCodes.contains(course.code))
+          course.code,
+    };
   }
 
   int get _totalSelectedCredits {
     int total = 0;
     for (final c in _allEligibleCourses) {
-      if (_registeredCourseCodes.contains(c.code) || _selectedCourseCodes.contains(c.code)) {
+      if (_registeredCourseCodes.contains(c.code) ||
+          _selectedCourseCodes.contains(c.code)) {
         total += c.credits;
       }
     }
@@ -146,6 +152,12 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
     if (course.state == CourseRegistrationState.prerequisiteBlocked ||
         course.state == CourseRegistrationState.closed) {
       _showPrerequisiteDetails(course);
+      return;
+    }
+
+    if (!_selectedCourseCodes.contains(course.code) &&
+        _totalSelectedCredits + course.credits > 30) {
+      _showErrorAlert('A maximum of 30 credit units can be registered.');
       return;
     }
 
@@ -170,12 +182,20 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
                 course.state == CourseRegistrationState.closed
                     ? Icons.lock_clock
                     : Icons.warning_amber_rounded,
-                color: course.state == CourseRegistrationState.closed ? Colors.orange : const Color(0xFFF87171),
+                color: course.state == CourseRegistrationState.closed
+                    ? Colors.orange
+                    : const Color(0xFFF87171),
               ),
               const SizedBox(width: 8),
               Text(
-                course.state == CourseRegistrationState.closed ? 'Course Closed' : 'Prerequisite Requirement',
-                style: const TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold),
+                course.state == CourseRegistrationState.closed
+                    ? 'Course Closed'
+                    : 'Prerequisite Requirement',
+                style: const TextStyle(
+                  color: AppColors.onNavy,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
@@ -183,21 +203,48 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('${course.code}: ${course.title}', style: const TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold)),
+              Text(
+                '${course.code}: ${course.title}',
+                style: const TextStyle(
+                  color: AppColors.onNavy,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               const SizedBox(height: 10),
               if (course.prerequisite != null) ...[
-                const Text('Required Prerequisite:', style: TextStyle(color: AppColors.muted, fontSize: 12)),
+                const Text(
+                  'Required Prerequisite:',
+                  style: TextStyle(color: AppColors.muted, fontSize: 12),
+                ),
                 const SizedBox(height: 2),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(color: AppColors.navy, borderRadius: BorderRadius.circular(6)),
-                  child: Text(course.prerequisite!, style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 12)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.navy,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    course.prerequisite!,
+                    style: const TextStyle(
+                      color: AppColors.gold,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 10),
               ],
               Text(
-                course.blockedReason ?? 'You cannot select this course at this time.',
-                style: const TextStyle(color: AppColors.muted, fontSize: 12, height: 1.4),
+                course.blockedReason ??
+                    'You cannot select this course at this time.',
+                style: const TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 12,
+                  height: 1.4,
+                ),
               ),
             ],
           ),
@@ -205,7 +252,13 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.gold),
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Understood', style: TextStyle(color: AppColors.navyDeep, fontWeight: FontWeight.bold)),
+              child: const Text(
+                'Understood',
+                style: TextStyle(
+                  color: AppColors.navyDeep,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ],
         );
@@ -215,15 +268,27 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
 
   void _showConfirmRegistrationDialog() {
     if (widget.registrationClosed) {
-      _showErrorAlert('Registration is currently closed by the Academic Registrar.');
+      _showErrorAlert(
+        'Registration is currently closed by the Academic Registrar.',
+      );
       return;
     }
     if (widget.hasFeeRestriction) {
-      _showErrorAlert('Registration blocked: Minimum 50% tuition payment required before course enrollment.');
+      _showErrorAlert(
+        'Registration blocked: Minimum 50% tuition payment required before course enrollment.',
+      );
+      return;
+    }
+    if (_totalSelectedCredits < 18 || _totalSelectedCredits > 30) {
+      _showErrorAlert(
+        'Course registration must total between 18 and 30 credit units.',
+      );
       return;
     }
 
-    final totalCourses = _registeredCourseCodes.length + _selectedCourseCodes.length;
+    final totalCourses = _registeredCourseCodes
+        .union(_selectedCourseCodes)
+        .length;
     final totalCredits = _totalSelectedCredits;
 
     showDialog(
@@ -235,7 +300,14 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
             children: [
               Icon(Icons.check_circle_outline, color: AppColors.gold),
               SizedBox(width: 8),
-              Text('Confirm Course Registration', style: TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold)),
+              Text(
+                'Confirm Course Registration',
+                style: TextStyle(
+                  color: AppColors.onNavy,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ],
           ),
           content: Column(
@@ -244,18 +316,40 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
             children: [
               Text(
                 'You are registering for $totalCourses courses totaling $totalCredits Credit Units for 2026/2027 Semester 1.',
-                style: const TextStyle(color: AppColors.onNavy, fontSize: 13, height: 1.4),
+                style: const TextStyle(
+                  color: AppColors.onNavy,
+                  fontSize: 13,
+                  height: 1.4,
+                ),
               ),
               const SizedBox(height: 14),
-              const Text('Selected for Submission:', style: TextStyle(color: AppColors.muted, fontSize: 11, fontWeight: FontWeight.bold)),
+              const Text(
+                'Selected for Submission:',
+                style: TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               const SizedBox(height: 6),
               ..._selectedCourseCodes.map((code) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 3),
                   child: Row(
                     children: [
-                      const Icon(Icons.arrow_right, color: AppColors.gold, size: 16),
-                      Text(code, style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 12)),
+                      const Icon(
+                        Icons.arrow_right,
+                        color: AppColors.gold,
+                        size: 16,
+                      ),
+                      Text(
+                        code,
+                        style: const TextStyle(
+                          color: AppColors.gold,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
+                      ),
                     ],
                   ),
                 );
@@ -265,7 +359,10 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel', style: TextStyle(color: AppColors.muted)),
+              child: const Text(
+                'Cancel',
+                style: TextStyle(color: AppColors.muted),
+              ),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.gold),
@@ -273,7 +370,13 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
                 Navigator.pop(ctx);
                 await _submitCourseRegistration();
               },
-              child: const Text('Confirm & Submit', style: TextStyle(color: AppColors.navyDeep, fontWeight: FontWeight.bold)),
+              child: const Text(
+                'Confirm & Submit',
+                style: TextStyle(
+                  color: AppColors.navyDeep,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ],
         );
@@ -294,7 +397,9 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Course registration submitted and validated with registry!'),
+        content: Text(
+          'Course registration submitted and validated with registry!',
+        ),
         backgroundColor: Color(0xFF0F5132),
         behavior: SnackBarBehavior.floating,
       ),
@@ -310,15 +415,35 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
           children: [
             Icon(Icons.error_outline, color: Color(0xFFF87171)),
             SizedBox(width: 8),
-            Text('Registration Notice', style: TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              'Registration Notice',
+              style: TextStyle(
+                color: AppColors.onNavy,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ],
         ),
-        content: Text(message, style: const TextStyle(color: AppColors.muted, fontSize: 13, height: 1.4)),
+        content: Text(
+          message,
+          style: const TextStyle(
+            color: AppColors.muted,
+            fontSize: 13,
+            height: 1.4,
+          ),
+        ),
         actions: [
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.gold),
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Close', style: TextStyle(color: AppColors.navyDeep, fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Close',
+              style: TextStyle(
+                color: AppColors.navyDeep,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
@@ -332,7 +457,10 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
       appBar: AppBar(
         backgroundColor: AppColors.navy,
         elevation: 0,
-        title: const Text('Course Registration', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+        title: const Text(
+          'Course Registration',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+        ),
       ),
       body: SafeArea(
         child: Column(
@@ -344,21 +472,41 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
               color: const Color(0xFF13204D),
               child: Row(
                 children: [
-                  const Icon(Icons.timer_outlined, color: AppColors.gold, size: 18),
+                  const Icon(
+                    Icons.timer_outlined,
+                    color: AppColors.gold,
+                    size: 18,
+                  ),
                   const SizedBox(width: 8),
                   const Expanded(
                     child: Text(
                       registrationDeadline,
-                      style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 11.5),
+                      style: TextStyle(
+                        color: AppColors.gold,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 11.5,
+                      ),
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0F5132),
+                      color: widget.registrationClosed
+                          ? const Color(0xFF5E1717)
+                          : const Color(0xFF0F5132),
                       borderRadius: BorderRadius.circular(4),
                     ),
-                    child: const Text('Open', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                    child: Text(
+                      widget.registrationClosed ? 'Closed' : 'Open',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -369,7 +517,9 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: const BoxDecoration(
                 color: AppColors.surface,
-                border: Border(bottom: BorderSide(color: AppColors.border, width: 0.8)),
+                border: Border(
+                  bottom: BorderSide(color: AppColors.border, width: 0.8),
+                ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -377,18 +527,33 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('TOTAL SELECTED CREDITS', style: TextStyle(color: AppColors.muted, fontSize: 10, fontWeight: FontWeight.bold)),
+                      const Text(
+                        'ENROLLED + SELECTED CREDITS',
+                        style: TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       const SizedBox(height: 2),
                       Text(
                         '$_totalSelectedCredits / 30 Credit Units',
-                        style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 16),
+                        style: const TextStyle(
+                          color: AppColors.gold,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
                       ),
                     ],
                   ),
                   Text(
                     'Min 18 • Max 30 Cr',
                     style: TextStyle(
-                      color: _totalSelectedCredits < 18 ? const Color(0xFFF87171) : const Color(0xFF34D399),
+                      color:
+                          _totalSelectedCredits < 18 ||
+                              _totalSelectedCredits > 30
+                          ? const Color(0xFFF87171)
+                          : const Color(0xFF34D399),
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                     ),
@@ -400,14 +565,22 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
             // 3. Eligible Courses List
             Expanded(
               child: ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 itemCount: _allEligibleCourses.length,
                 itemBuilder: (context, i) {
                   final course = _allEligibleCourses[i];
-                  final isAlreadyRegistered = _registeredCourseCodes.contains(course.code);
+                  final isAlreadyRegistered = _registeredCourseCodes.contains(
+                    course.code,
+                  );
                   final isSelected = _selectedCourseCodes.contains(course.code);
-                  final isBlocked = course.state == CourseRegistrationState.prerequisiteBlocked;
-                  final isClosed = course.state == CourseRegistrationState.closed;
+                  final isBlocked =
+                      course.state ==
+                      CourseRegistrationState.prerequisiteBlocked;
+                  final isClosed =
+                      course.state == CourseRegistrationState.closed;
 
                   Color badgeColor = AppColors.border;
                   String statusLabel = 'Available';
@@ -436,23 +609,38 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
                       ),
                     ),
                     child: ListTile(
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
                       leading: Checkbox(
                         activeColor: AppColors.gold,
                         checkColor: AppColors.navyDeep,
                         value: isAlreadyRegistered || isSelected,
-                        onChanged: (isAlreadyRegistered || isBlocked || isClosed)
+                        onChanged:
+                            (isAlreadyRegistered || isBlocked || isClosed)
                             ? null
                             : (_) => _toggleSelection(course),
                       ),
                       title: Row(
                         children: [
-                          Text(course.code, style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 13)),
+                          Text(
+                            course.code,
+                            style: const TextStyle(
+                              color: AppColors.gold,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               course.title,
-                              style: const TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold, fontSize: 13),
+                              style: const TextStyle(
+                                color: AppColors.onNavy,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                              ),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -462,19 +650,33 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const SizedBox(height: 4),
-                          Text('${course.lecturer} • ${course.credits} Credits', style: const TextStyle(color: AppColors.muted, fontSize: 11.5)),
+                          Text(
+                            '${course.lecturer} • ${course.credits} Credits',
+                            style: const TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 11.5,
+                            ),
+                          ),
                           if (course.prerequisite != null) ...[
                             const SizedBox(height: 3),
                             InkWell(
                               onTap: () => _showPrerequisiteDetails(course),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.info_outline, size: 12, color: AppColors.gold),
+                                  const Icon(
+                                    Icons.info_outline,
+                                    size: 12,
+                                    color: AppColors.gold,
+                                  ),
                                   const SizedBox(width: 4),
                                   Expanded(
                                     child: Text(
                                       'Prereq: ${course.prerequisite!}',
-                                      style: const TextStyle(color: AppColors.gold, fontSize: 10.5, decoration: TextDecoration.underline),
+                                      style: const TextStyle(
+                                        color: AppColors.gold,
+                                        fontSize: 10.5,
+                                        decoration: TextDecoration.underline,
+                                      ),
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
@@ -485,12 +687,20 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
                         ],
                       ),
                       trailing: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(color: badgeColor, borderRadius: BorderRadius.circular(6)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: badgeColor,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
                         child: Text(
                           statusLabel,
                           style: TextStyle(
-                            color: isSelected ? AppColors.navyDeep : Colors.white,
+                            color: isSelected
+                                ? AppColors.navyDeep
+                                : Colors.white,
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                           ),
@@ -507,7 +717,9 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
               padding: const EdgeInsets.all(16),
               decoration: const BoxDecoration(
                 color: AppColors.navyDeep,
-                border: Border(top: BorderSide(color: AppColors.border, width: 0.8)),
+                border: Border(
+                  top: BorderSide(color: AppColors.border, width: 0.8),
+                ),
               ),
               child: SafeArea(
                 child: Row(
@@ -519,11 +731,18 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
                         children: [
                           Text(
                             '${_selectedCourseCodes.length} New Courses Selected',
-                            style: const TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold, fontSize: 13),
+                            style: const TextStyle(
+                              color: AppColors.onNavy,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
                           ),
                           Text(
-                            'Total enrolled: $_totalSelectedCredits Credits',
-                            style: const TextStyle(color: AppColors.muted, fontSize: 11),
+                            'Enrolled + selected: $_totalSelectedCredits Credits',
+                            style: const TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 11,
+                            ),
                           ),
                         ],
                       ),
@@ -532,8 +751,13 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.gold,
                         foregroundColor: AppColors.navyDeep,
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                       onPressed: (_selectedCourseCodes.isEmpty || _isSubmitting)
                           ? null
@@ -542,11 +766,17 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
                           ? const SizedBox(
                               width: 18,
                               height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.navyDeep),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppColors.navyDeep,
+                              ),
                             )
                           : const Text(
                               'Submit Registration',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                              ),
                             ),
                     ),
                   ],
