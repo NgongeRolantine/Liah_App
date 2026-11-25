@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
+import 'data/timetable_data.dart';
 
 enum CourseRegistrationState {
   available,
@@ -8,36 +9,6 @@ enum CourseRegistrationState {
   prerequisiteBlocked,
   closed,
 }
-
-class TimetableTrack {
-  final String id;
-  final String level;
-  final List<List<String>> days;
-
-  const TimetableTrack({
-    required this.id,
-    required this.level,
-    required this.days,
-  });
-}
-
-const List<TimetableTrack> kTimetableTracks = [
-  TimetableTrack(
-    id: '2.1',
-    level: 'HND',
-    days: [
-      ['Data Structures & Algorithms', 'Computer Architecture & Assembly'],
-      [
-        'Object-Oriented Programming (Java)',
-        'Technical Communication & French',
-      ],
-      [
-        'Advanced Calculus & Real Analysis',
-        'Database Management Systems (SQL)',
-      ],
-    ],
-  ),
-];
 
 class CourseOfferingItem {
   final String code;
@@ -68,9 +39,11 @@ class CourseRegistrationPage extends StatefulWidget {
     this.hasFeeRestriction = false,
   });
 
-  /// The student's program. Later this comes from the student's profile/backend.
-  /// If null, HND Software Engineering is used for now.
+  /// Optional: pre-select a program (its department is selected automatically).
+  /// If null, the student chooses a department and program from the dropdowns.
   final TimetableTrack? track;
+
+  /// Codes already registered for [track] (only used when [track] is given).
   final Set<String>? initialRegisteredCodes;
   final bool registrationClosed;
   final bool hasFeeRestriction;
@@ -84,56 +57,102 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
   static const String registrationDeadline =
       'Deadline: 15 November 2026 • 23:59 GMT+1';
 
-  // The timetable has no credits, so every course uses this placeholder value.
-  // Replace with real values once the backend sends credits.
-  static const int _placeholderCredits = 3;
+  // ─────────────────────────────────────────────────────────────
+  // COURSE DATA SETTINGS
+  // ─────────────────────────────────────────────────────────────
 
-  late final List<CourseOfferingItem> _allEligibleCourses;
-  late Set<String> _registeredCourseCodes;
-  late Set<String> _selectedCourseCodes;
+  // Default for courses without a curriculum-specific credit value.
+  static const int _defaultCredits = 4;
+
+  // Course codes = first 3 letters of the title + a number starting here
+  // (201, 202, 203 ...), counted separately for each program.
+  static const int _firstCodeNumber = 201;
+
+  // false = only lecture subjects become courses.
+  // true  = Lab / Studio / Bootcamp sessions are listed as courses too.
+  static const bool _includePracticals = false;
+
+  // Optional prerequisites (none given yet). Key = course title,
+  // value = title of the prerequisite course, e.g.
+  // 'Relational Database Design': 'Advanced Object Programming',
+  static const Map<String, String> _prerequisites = {};
+
+  String? _selectedDepartment;
+  TimetableTrack? _selectedTrack;
+  List<CourseOfferingItem> _allEligibleCourses = [];
+
+  // Registered codes are kept per program, so switching programs
+  // never mixes up registrations.
+  final Map<String, Set<String>> _registeredByTrack = {};
+  final Set<String> _selectedCourseCodes = {};
   bool _isSubmitting = false;
 
-  /// Builds the course list for one program from the timetable data.
-  /// Codes are generated placeholders (e.g. HND21-01), not real school codes.
-  List<CourseOfferingItem> _coursesFromTrack(TimetableTrack track) {
-    final prefix =
-        '${track.level == 'Certification' ? 'CERT' : track.level}${track.id.replaceAll('.', '')}';
+  Set<String> get _registeredCourseCodes {
+    final id = _selectedTrack?.id;
+    if (id == null) return <String>{};
+    return _registeredByTrack.putIfAbsent(id, () => <String>{});
+  }
 
-    final titles = <String>[];
-    for (final day in track.days) {
-      for (final title in day) {
-        if (!titles.contains(title)) titles.add(title);
-      }
+  String _trackLabel(TimetableTrack t) =>
+      t.level == 'Certification' ? t.name : '${t.level} ${t.name}';
+
+  String? _departmentOf(String trackId) {
+    for (final entry in kTimetableDepartments.entries) {
+      if (entry.value.contains(trackId)) return entry.key;
     }
+    return null;
+  }
+
+  /// Builds the course list for one program from the timetable data.
+  List<CourseOfferingItem> _coursesFromTrack(TimetableTrack track) {
+    final titles = timetableCourseTitles(
+      track,
+      includePracticals: _includePracticals,
+    );
+    final codeByTitle = timetableCourseCodes(
+      track,
+      firstCodeNumber: _firstCodeNumber,
+    );
 
     return [
-      for (var i = 0; i < titles.length; i++)
+      for (final title in titles)
         CourseOfferingItem(
-          code: '$prefix-${(i + 1).toString().padLeft(2, '0')}',
-          title: titles[i],
-          credits: _placeholderCredits,
-          lecturer: 'To be assigned',
+          code: codeByTitle[title]!,
+          title: title,
+          credits: kTimetableCreditsByTitle[title] ?? _defaultCredits,
+          lecturer: kTimetableLecturersByTitle[title] ?? 'To be assigned',
+          prerequisite: _prerequisiteText(title, codeByTitle),
           state: CourseRegistrationState.available,
         ),
     ];
   }
 
+  String? _prerequisiteText(String title, Map<String, String> codeByTitle) {
+    final prereq = _prerequisites[title];
+    if (prereq == null) return null;
+    final code = codeByTitle[prereq];
+    return code != null ? '$code ($prereq)' : prereq;
+  }
+
+  void _loadTrack(TimetableTrack track) {
+    _selectedTrack = track;
+    _allEligibleCourses = _coursesFromTrack(track);
+    _selectedCourseCodes.clear();
+  }
+
   @override
   void initState() {
     super.initState();
-    final track = widget.track ?? kTimetableTracks.first;
-    _allEligibleCourses = _coursesFromTrack(track);
-    _registeredCourseCodes = {
-      ...?widget.initialRegisteredCodes,
-      for (final course in _allEligibleCourses)
-        if (course.state == CourseRegistrationState.registered) course.code,
-    };
-    _selectedCourseCodes = {
-      for (final course in _allEligibleCourses)
-        if (course.state == CourseRegistrationState.selected &&
-            !_registeredCourseCodes.contains(course.code))
-          course.code,
-    };
+    final preset = widget.track;
+    if (preset != null) {
+      _selectedDepartment = _departmentOf(preset.id);
+      _loadTrack(preset);
+      if (widget.initialRegisteredCodes != null) {
+        _registeredByTrack[preset.id] = Set<String>.from(
+          widget.initialRegisteredCodes!,
+        );
+      }
+    }
   }
 
   int get _totalSelectedCredits {
@@ -152,12 +171,6 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
     if (course.state == CourseRegistrationState.prerequisiteBlocked ||
         course.state == CourseRegistrationState.closed) {
       _showPrerequisiteDetails(course);
-      return;
-    }
-
-    if (!_selectedCourseCodes.contains(course.code) &&
-        _totalSelectedCredits + course.credits > 30) {
-      _showErrorAlert('A maximum of 30 credit units can be registered.');
       return;
     }
 
@@ -279,17 +292,13 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
       );
       return;
     }
-    if (_totalSelectedCredits < 18 || _totalSelectedCredits > 30) {
-      _showErrorAlert(
-        'Course registration must total between 18 and 30 credit units.',
-      );
-      return;
-    }
 
-    final totalCourses = _registeredCourseCodes
-        .union(_selectedCourseCodes)
-        .length;
+    final totalCourses =
+        _registeredCourseCodes.length + _selectedCourseCodes.length;
     final totalCredits = _totalSelectedCredits;
+    final programLabel = _selectedTrack == null
+        ? ''
+        : ' in ${_trackLabel(_selectedTrack!)}';
 
     showDialog(
       context: context,
@@ -315,7 +324,7 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'You are registering for $totalCourses courses totaling $totalCredits Credit Units for 2026/2027 Semester 1.',
+                'You are registering for $totalCourses courses totaling $totalCredits Credit Units$programLabel for 2026/2027 Semester 1.',
                 style: const TextStyle(
                   color: AppColors.onNavy,
                   fontSize: 13,
@@ -450,6 +459,109 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
     );
   }
 
+  InputDecoration _dropdownDecoration(String label) {
+    OutlineInputBorder border(Color color) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: BorderSide(color: color, width: 0.8),
+    );
+    return InputDecoration(
+      labelText: label,
+      labelStyle: const TextStyle(color: AppColors.muted, fontSize: 12),
+      filled: true,
+      fillColor: AppColors.navy,
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      border: border(AppColors.border),
+      enabledBorder: border(AppColors.border),
+      disabledBorder: border(AppColors.border),
+      focusedBorder: border(AppColors.gold),
+    );
+  }
+
+  /// Department + program dropdowns.
+  Widget _buildSelectors() {
+    final trackIds = _selectedDepartment == null
+        ? <String>[]
+        : kTimetableDepartments[_selectedDepartment]!;
+    final tracks = [
+      for (final id in trackIds) kTimetableTracks.firstWhere((t) => t.id == id),
+    ];
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(bottom: BorderSide(color: AppColors.border, width: 0.8)),
+      ),
+      child: Column(
+        children: [
+          DropdownButtonFormField<String>(
+            initialValue: _selectedDepartment,
+            isExpanded: true,
+            dropdownColor: AppColors.surface,
+            style: const TextStyle(color: AppColors.onNavy, fontSize: 13),
+            iconEnabledColor: AppColors.gold,
+            decoration: _dropdownDecoration('Department'),
+            hint: const Text(
+              'Select department',
+              style: TextStyle(color: AppColors.muted, fontSize: 13),
+            ),
+            items: [
+              for (final d in kTimetableDepartments.keys)
+                DropdownMenuItem(
+                  value: d,
+                  child: Text(d, overflow: TextOverflow.ellipsis),
+                ),
+            ],
+            onChanged: (value) {
+              setState(() {
+                _selectedDepartment = value;
+                _selectedTrack = null;
+                _allEligibleCourses = [];
+                _selectedCourseCodes.clear();
+              });
+            },
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            // New key when the department changes, so this dropdown resets.
+            key: ValueKey('program-$_selectedDepartment'),
+            initialValue: _selectedTrack?.id,
+            isExpanded: true,
+            dropdownColor: AppColors.surface,
+            style: const TextStyle(color: AppColors.onNavy, fontSize: 13),
+            iconEnabledColor: AppColors.gold,
+            decoration: _dropdownDecoration('Program'),
+            hint: const Text(
+              'Select program',
+              style: TextStyle(color: AppColors.muted, fontSize: 13),
+            ),
+            disabledHint: const Text(
+              'Select a department first',
+              style: TextStyle(color: AppColors.muted, fontSize: 13),
+            ),
+            items: [
+              for (final t in tracks)
+                DropdownMenuItem(
+                  value: t.id,
+                  child: Text(_trackLabel(t), overflow: TextOverflow.ellipsis),
+                ),
+            ],
+            onChanged: _selectedDepartment == null
+                ? null
+                : (id) {
+                    if (id == null) return;
+                    final track = kTimetableTracks.firstWhere(
+                      (t) => t.id == id,
+                    );
+                    setState(() => _loadTrack(track));
+                  },
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -494,14 +606,12 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: widget.registrationClosed
-                          ? const Color(0xFF5E1717)
-                          : const Color(0xFF0F5132),
+                      color: const Color(0xFF0F5132),
                       borderRadius: BorderRadius.circular(4),
                     ),
-                    child: Text(
-                      widget.registrationClosed ? 'Closed' : 'Open',
-                      style: const TextStyle(
+                    child: const Text(
+                      'Open',
+                      style: TextStyle(
                         color: Colors.white,
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
@@ -512,7 +622,10 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
               ),
             ),
 
-            // 2. Credits Calculation Indicator Banner
+            // 2. Department & Program selectors
+            _buildSelectors(),
+
+            // 3. Credits Calculation Indicator Banner
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: const BoxDecoration(
@@ -521,14 +634,18 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
                   bottom: BorderSide(color: AppColors.border, width: 0.8),
                 ),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 8,
                 children: [
                   Column(
+                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'ENROLLED + SELECTED CREDITS',
+                        'TOTAL SELECTED CREDITS',
                         style: TextStyle(
                           color: AppColors.muted,
                           fontSize: 10,
@@ -549,9 +666,7 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
                   Text(
                     'Min 18 • Max 30 Cr',
                     style: TextStyle(
-                      color:
-                          _totalSelectedCredits < 18 ||
-                              _totalSelectedCredits > 30
+                      color: _totalSelectedCredits < 18
                           ? const Color(0xFFF87171)
                           : const Color(0xFF34D399),
                       fontSize: 11,
@@ -562,157 +677,203 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
               ),
             ),
 
-            // 3. Eligible Courses List
+            // 4. Eligible Courses List (or a prompt until a program is chosen)
             Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                itemCount: _allEligibleCourses.length,
-                itemBuilder: (context, i) {
-                  final course = _allEligibleCourses[i];
-                  final isAlreadyRegistered = _registeredCourseCodes.contains(
-                    course.code,
-                  );
-                  final isSelected = _selectedCourseCodes.contains(course.code);
-                  final isBlocked =
-                      course.state ==
-                      CourseRegistrationState.prerequisiteBlocked;
-                  final isClosed =
-                      course.state == CourseRegistrationState.closed;
-
-                  Color badgeColor = AppColors.border;
-                  String statusLabel = 'Available';
-                  if (isAlreadyRegistered) {
-                    badgeColor = const Color(0xFF0F5132);
-                    statusLabel = 'Registered';
-                  } else if (isSelected) {
-                    badgeColor = AppColors.gold;
-                    statusLabel = 'Selected';
-                  } else if (isBlocked) {
-                    badgeColor = const Color(0xFF5E1717);
-                    statusLabel = 'Prerequisite Blocked';
-                  } else if (isClosed) {
-                    badgeColor = const Color(0xFF3B2F0F);
-                    statusLabel = 'Closed';
-                  }
-
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: isSelected ? AppColors.gold : AppColors.border,
-                        width: isSelected ? 1.5 : 0.8,
-                      ),
-                    ),
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 4,
-                      ),
-                      leading: Checkbox(
-                        activeColor: AppColors.gold,
-                        checkColor: AppColors.navyDeep,
-                        value: isAlreadyRegistered || isSelected,
-                        onChanged:
-                            (isAlreadyRegistered || isBlocked || isClosed)
-                            ? null
-                            : (_) => _toggleSelection(course),
-                      ),
-                      title: Row(
-                        children: [
-                          Text(
-                            course.code,
-                            style: const TextStyle(
-                              color: AppColors.gold,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              course.title,
-                              style: const TextStyle(
-                                color: AppColors.onNavy,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const SizedBox(height: 4),
-                          Text(
-                            '${course.lecturer} • ${course.credits} Credits',
-                            style: const TextStyle(
+              child: _selectedTrack == null
+                  ? const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.school_outlined,
                               color: AppColors.muted,
-                              fontSize: 11.5,
+                              size: 40,
                             ),
-                          ),
-                          if (course.prerequisite != null) ...[
-                            const SizedBox(height: 3),
-                            InkWell(
-                              onTap: () => _showPrerequisiteDetails(course),
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.info_outline,
-                                    size: 12,
-                                    color: AppColors.gold,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Expanded(
-                                    child: Text(
-                                      'Prereq: ${course.prerequisite!}',
-                                      style: const TextStyle(
-                                        color: AppColors.gold,
-                                        fontSize: 10.5,
-                                        decoration: TextDecoration.underline,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
+                            SizedBox(height: 12),
+                            Text(
+                              'Select your department and program to see the courses available for registration.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 13,
+                                height: 1.4,
                               ),
                             ),
                           ],
-                        ],
+                        ),
                       ),
-                      trailing: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: badgeColor,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
+                    )
+                  : _allEligibleCourses.isEmpty
+                  ? const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(24),
                         child: Text(
-                          statusLabel,
+                          'No timetable courses have been published for this program yet.',
+                          textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: isSelected
-                                ? AppColors.navyDeep
-                                : Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
+                            color: AppColors.muted,
+                            fontSize: 13,
+                            height: 1.4,
                           ),
                         ),
                       ),
+                    )
+                  : ListView.builder(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      itemCount: _allEligibleCourses.length,
+                      itemBuilder: (context, i) {
+                        final course = _allEligibleCourses[i];
+                        final isAlreadyRegistered = _registeredCourseCodes
+                            .contains(course.code);
+                        final isSelected = _selectedCourseCodes.contains(
+                          course.code,
+                        );
+                        final isBlocked =
+                            course.state ==
+                            CourseRegistrationState.prerequisiteBlocked;
+                        final isClosed =
+                            course.state == CourseRegistrationState.closed;
+
+                        Color badgeColor = AppColors.border;
+                        String statusLabel = 'Available';
+                        if (isAlreadyRegistered) {
+                          badgeColor = const Color(0xFF0F5132);
+                          statusLabel = 'Registered';
+                        } else if (isSelected) {
+                          badgeColor = AppColors.gold;
+                          statusLabel = 'Selected';
+                        } else if (isBlocked) {
+                          badgeColor = const Color(0xFF5E1717);
+                          statusLabel = 'Prerequisite Blocked';
+                        } else if (isClosed) {
+                          badgeColor = const Color(0xFF3B2F0F);
+                          statusLabel = 'Closed';
+                        }
+
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: isSelected
+                                  ? AppColors.gold
+                                  : AppColors.border,
+                              width: isSelected ? 1.5 : 0.8,
+                            ),
+                          ),
+                          child: ListTile(
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 4,
+                            ),
+                            leading: Checkbox(
+                              activeColor: AppColors.gold,
+                              checkColor: AppColors.navyDeep,
+                              value: isAlreadyRegistered || isSelected,
+                              onChanged:
+                                  (isAlreadyRegistered || isBlocked || isClosed)
+                                  ? null
+                                  : (_) => _toggleSelection(course),
+                            ),
+                            title: Row(
+                              children: [
+                                Text(
+                                  course.code,
+                                  style: const TextStyle(
+                                    color: AppColors.gold,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    course.title,
+                                    style: const TextStyle(
+                                      color: AppColors.onNavy,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const SizedBox(height: 4),
+                                Text(
+                                  '${course.lecturer} • ${course.credits} Credits',
+                                  style: const TextStyle(
+                                    color: AppColors.muted,
+                                    fontSize: 11.5,
+                                  ),
+                                ),
+                                if (course.prerequisite != null) ...[
+                                  const SizedBox(height: 3),
+                                  InkWell(
+                                    onTap: () =>
+                                        _showPrerequisiteDetails(course),
+                                    child: Row(
+                                      children: [
+                                        const Icon(
+                                          Icons.info_outline,
+                                          size: 12,
+                                          color: AppColors.gold,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Expanded(
+                                          child: Text(
+                                            'Prereq: ${course.prerequisite!}',
+                                            style: const TextStyle(
+                                              color: AppColors.gold,
+                                              fontSize: 10.5,
+                                              decoration:
+                                                  TextDecoration.underline,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                            trailing: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: badgeColor,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                statusLabel,
+                                style: TextStyle(
+                                  color: isSelected
+                                      ? AppColors.navyDeep
+                                      : Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
                     ),
-                  );
-                },
-              ),
             ),
 
-            // 4. Bottom Submission Footer
+            // 5. Bottom Submission Footer
             Container(
               padding: const EdgeInsets.all(16),
               decoration: const BoxDecoration(
@@ -738,7 +899,7 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
                             ),
                           ),
                           Text(
-                            'Enrolled + selected: $_totalSelectedCredits Credits',
+                            'Total enrolled: $_totalSelectedCredits Credits',
                             style: const TextStyle(
                               color: AppColors.muted,
                               fontSize: 11,

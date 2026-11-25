@@ -431,14 +431,13 @@ class _GradeEntryPageState extends State<GradeEntryPage> {
                   onChanged: (val) => setState(() => _searchQuery = val),
                 ),
                 const SizedBox(height: 6),
-                Row(
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
                   children: [
                     _buildFilterChip('All'),
-                    const SizedBox(width: 6),
                     _buildFilterChip('Missing CA'),
-                    const SizedBox(width: 6),
                     _buildFilterChip('Missing Exam'),
-                    const SizedBox(width: 6),
                     _buildFilterChip('Failing (<50)'),
                   ],
                 ),

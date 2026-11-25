@@ -2,11 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
-enum ResultPublicationStatus {
-  published,
-  unpublished,
-  restricted,
-}
+enum ResultPublicationStatus { published, unpublished, restricted }
 
 class StudentResultsPage extends StatefulWidget {
   const StudentResultsPage({super.key});
@@ -26,14 +22,18 @@ class _StudentResultsPageState extends State<StudentResultsPage> {
 
   // Specific rule: Distinct state for unpublished, published, and restricted results
   final Map<String, ResultPublicationStatus> _semesterStatusMap = {
-    '2026/2027 Semester 1': ResultPublicationStatus.unpublished, // Undergoing senate moderation
-    '2025/2026 Semester 2': ResultPublicationStatus.published,   // Published & Available
-    '2025/2026 Semester 1': ResultPublicationStatus.published,   // Published & Available
+    '2026/2027 Semester 1':
+        ResultPublicationStatus.unpublished, // Undergoing senate moderation
+    '2025/2026 Semester 2':
+        ResultPublicationStatus.published, // Published & Available
+    '2025/2026 Semester 1':
+        ResultPublicationStatus.published, // Published & Available
   };
 
   // Specific rule: Do not fabricate a GPA or CGPA when required data is missing
   final Map<String, double?> _semesterGpaMap = {
-    '2026/2027 Semester 1': null, // Missing / Unpublished -> MUST NOT fabricate!
+    '2026/2027 Semester 1':
+        null, // Missing / Unpublished -> MUST NOT fabricate!
     '2025/2026 Semester 2': 3.68,
     '2025/2026 Semester 1': 3.56,
   };
@@ -137,16 +137,32 @@ class _StudentResultsPageState extends State<StudentResultsPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('${item['code']}: ${item['title']}', style: const TextStyle(color: AppColors.onNavy, fontSize: 15, fontWeight: FontWeight.bold)),
+                  Text(
+                    '${item['code']}: ${item['title']}',
+                    style: const TextStyle(
+                      color: AppColors.onNavy,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
-                      color: isFailed ? const Color(0xFF5E1717) : const Color(0xFF0F5132),
+                      color: isFailed
+                          ? const Color(0xFF5E1717)
+                          : const Color(0xFF0F5132),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
                       'Grade ${item['grade']}',
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
                 ],
@@ -154,24 +170,58 @@ class _StudentResultsPageState extends State<StudentResultsPage> {
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(color: AppColors.navy, borderRadius: BorderRadius.circular(6)),
-                child: Text('Session: ${item['sessionType']}', style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 11)),
+                decoration: BoxDecoration(
+                  color: AppColors.navy,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  'Session: ${item['sessionType']}',
+                  style: const TextStyle(
+                    color: AppColors.gold,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 11,
+                  ),
+                ),
               ),
               const SizedBox(height: 14),
-              _buildModalMetricRow('Continuous Assessment (CA)', '${item['caMark']} / 30'),
+              _buildModalMetricRow(
+                'Continuous Assessment (CA)',
+                '${item['caMark']} / 30',
+              ),
               const SizedBox(height: 6),
-              _buildModalMetricRow('Final Examination Mark', '${item['examMark']} / 70'),
+              _buildModalMetricRow(
+                'Final Examination Mark',
+                '${item['examMark']} / 70',
+              ),
               const SizedBox(height: 6),
-              _buildModalMetricRow('Total Score', '${item['totalScore']} / 100'),
+              _buildModalMetricRow(
+                'Total Score',
+                '${item['totalScore']} / 100',
+              ),
               const SizedBox(height: 6),
-              _buildModalMetricRow('Credit Units', '${item['credits']} Credits'),
+              _buildModalMetricRow(
+                'Credit Units',
+                '${item['credits']} Credits',
+              ),
               const SizedBox(height: 6),
-              _buildModalMetricRow('Grade Point Value (GP)', '${item['gradePoint']}'),
+              _buildModalMetricRow(
+                'Grade Point Value (GP)',
+                '${item['gradePoint']}',
+              ),
               const SizedBox(height: 20),
               ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: AppColors.gold, minimumSize: const Size.fromHeight(42)),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.gold,
+                  minimumSize: const Size.fromHeight(42),
+                ),
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Close', style: TextStyle(color: AppColors.navyDeep, fontWeight: FontWeight.bold)),
+                child: const Text(
+                  'Close',
+                  style: TextStyle(
+                    color: AppColors.navyDeep,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           ),
@@ -184,8 +234,18 @@ class _StudentResultsPageState extends State<StudentResultsPage> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: const TextStyle(color: AppColors.muted, fontSize: 12)),
-        Text(value, style: const TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold, fontSize: 13)),
+        Text(
+          label,
+          style: const TextStyle(color: AppColors.muted, fontSize: 12),
+        ),
+        Text(
+          value,
+          style: const TextStyle(
+            color: AppColors.onNavy,
+            fontWeight: FontWeight.bold,
+            fontSize: 13,
+          ),
+        ),
       ],
     );
   }
@@ -193,7 +253,9 @@ class _StudentResultsPageState extends State<StudentResultsPage> {
   void _downloadOfficialResultSheet() {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Downloading official authorized Result Sheet (PDF) for $_selectedSemester...'),
+        content: Text(
+          'Downloading official authorized Result Sheet (PDF) for $_selectedSemester...',
+        ),
         backgroundColor: const Color(0xFF0F5132),
         behavior: SnackBarBehavior.floating,
       ),
@@ -202,7 +264,9 @@ class _StudentResultsPageState extends State<StudentResultsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final status = _semesterStatusMap[_selectedSemester] ?? ResultPublicationStatus.published;
+    final status =
+        _semesterStatusMap[_selectedSemester] ??
+        ResultPublicationStatus.published;
     final gpa = _semesterGpaMap[_selectedSemester];
 
     return Scaffold(
@@ -210,7 +274,10 @@ class _StudentResultsPageState extends State<StudentResultsPage> {
       appBar: AppBar(
         backgroundColor: AppColors.navy,
         elevation: 0,
-        title: const Text('Academic Results & GPA', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+        title: const Text(
+          'Academic Results & GPA',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+        ),
         actions: [
           if (status == ResultPublicationStatus.published)
             IconButton(
@@ -228,26 +295,43 @@ class _StudentResultsPageState extends State<StudentResultsPage> {
             children: [
               // 1. Semester Selector Dropdown
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: AppColors.border),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
-                    const Text('Select Academic Semester:', style: TextStyle(color: AppColors.muted, fontSize: 12)),
+                    const Text(
+                      'Select Academic Semester:',
+                      style: TextStyle(color: AppColors.muted, fontSize: 12),
+                    ),
                     DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: _selectedSemester,
                         dropdownColor: AppColors.surface,
-                        style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 13),
+                        style: const TextStyle(
+                          color: AppColors.gold,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
                         items: _semesters.map((s) {
-                          return DropdownMenuItem<String>(value: s, child: Text(s));
+                          return DropdownMenuItem<String>(
+                            value: s,
+                            child: Text(s),
+                          );
                         }).toList(),
                         onChanged: (val) {
-                          if (val != null) setState(() => _selectedSemester = val);
+                          if (val != null)
+                            setState(() => _selectedSemester = val);
                         },
                       ),
                     ),
@@ -270,19 +354,36 @@ class _StudentResultsPageState extends State<StudentResultsPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('SEMESTER GPA', style: TextStyle(color: AppColors.muted, fontSize: 10, fontWeight: FontWeight.bold)),
+                          const Text(
+                            'SEMESTER GPA',
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                           const SizedBox(height: 4),
                           // Specific rule: Do not fabricate a GPA when data is missing/unpublished
                           Text(
-                            gpa != null ? gpa.toStringAsFixed(2) : '— (Pending)',
+                            gpa != null
+                                ? gpa.toStringAsFixed(2)
+                                : '— (Pending)',
                             style: TextStyle(
-                              color: gpa != null ? AppColors.gold : AppColors.muted,
+                              color: gpa != null
+                                  ? AppColors.gold
+                                  : AppColors.muted,
                               fontSize: 22,
                               fontWeight: FontWeight.w900,
                             ),
                           ),
                           const SizedBox(height: 2),
-                          const Text('Scale of 4.00', style: TextStyle(color: AppColors.muted, fontSize: 10)),
+                          const Text(
+                            'Scale of 4.00',
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 10,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -293,14 +394,32 @@ class _StudentResultsPageState extends State<StudentResultsPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('CUMULATIVE CGPA', style: TextStyle(color: AppColors.muted, fontSize: 10, fontWeight: FontWeight.bold)),
+                            const Text(
+                              'CUMULATIVE CGPA',
+                              style: TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                             const SizedBox(height: 4),
                             Text(
                               _cgpa.toStringAsFixed(2),
-                              style: const TextStyle(color: AppColors.onNavy, fontSize: 22, fontWeight: FontWeight.w900),
+                              style: const TextStyle(
+                                color: AppColors.onNavy,
+                                fontSize: 22,
+                                fontWeight: FontWeight.w900,
+                              ),
                             ),
                             const SizedBox(height: 2),
-                            const Text('First Class Honors', style: TextStyle(color: Color(0xFF34D399), fontSize: 10, fontWeight: FontWeight.bold)),
+                            const Text(
+                              'First Class Honors',
+                              style: TextStyle(
+                                color: Color(0xFF34D399),
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -317,21 +436,35 @@ class _StudentResultsPageState extends State<StudentResultsPage> {
                   decoration: BoxDecoration(
                     color: const Color(0xFF261D05),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.gold.withValues(alpha: 0.6)),
+                    border: Border.all(
+                      color: AppColors.gold.withValues(alpha: 0.6),
+                    ),
                   ),
                   child: const Column(
                     children: [
-                      Icon(Icons.hourglass_top, color: AppColors.gold, size: 38),
+                      Icon(
+                        Icons.hourglass_top,
+                        color: AppColors.gold,
+                        size: 38,
+                      ),
                       SizedBox(height: 12),
                       Text(
                         'Results Under Senate Moderation',
-                        style: TextStyle(color: AppColors.onNavy, fontSize: 15, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: AppColors.onNavy,
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       SizedBox(height: 8),
                       Text(
                         'Results for 2026/2027 Semester 1 are currently undergoing departmental moderation and senate ratification. They have not yet been published.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: AppColors.muted, fontSize: 12, height: 1.4),
+                        style: TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 12,
+                          height: 1.4,
+                        ),
                       ),
                     ],
                   ),
@@ -350,34 +483,61 @@ class _StudentResultsPageState extends State<StudentResultsPage> {
                       SizedBox(height: 12),
                       Text(
                         'Semester Results Restricted',
-                        style: TextStyle(color: AppColors.onNavy, fontSize: 15, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: AppColors.onNavy,
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       SizedBox(height: 8),
                       Text(
                         'Results for this semester are restricted due to outstanding fee balance. Please clear pending fees with the Bursary to unblock your result slip.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: AppColors.muted, fontSize: 12, height: 1.4),
+                        style: TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 12,
+                          height: 1.4,
+                        ),
                       ),
                     ],
                   ),
                 ),
               ] else ...[
                 // Published Results List
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 6,
                   children: [
-                    const Text('OFFICIAL COURSE SCORES', style: TextStyle(color: AppColors.onNavy, fontSize: 13, fontWeight: FontWeight.bold)),
+                    const Text(
+                      'OFFICIAL COURSE SCORES',
+                      style: TextStyle(
+                        color: AppColors.onNavy,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.gold,
                         foregroundColor: AppColors.navyDeep,
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       onPressed: _downloadOfficialResultSheet,
                       icon: const Icon(Icons.picture_as_pdf, size: 14),
-                      label: const Text('Result Slip', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                      label: const Text(
+                        'Result Slip',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -390,7 +550,9 @@ class _StudentResultsPageState extends State<StudentResultsPage> {
                   itemBuilder: (context, i) {
                     final item = _publishedCourseResults[i];
                     final isFailed = item['grade'] == 'F';
-                    final isResit = item['sessionType'].toString().contains('Resit') || item['sessionType'].toString().contains('Rattrapage');
+                    final isResit =
+                        item['sessionType'].toString().contains('Resit') ||
+                        item['sessionType'].toString().contains('Rattrapage');
 
                     return Container(
                       margin: const EdgeInsets.only(bottom: 10),
@@ -398,57 +560,129 @@ class _StudentResultsPageState extends State<StudentResultsPage> {
                         color: AppColors.surface,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: isFailed ? const Color(0xFFF87171).withValues(alpha: 0.6) : AppColors.border,
+                          color: isFailed
+                              ? const Color(0xFFF87171).withValues(alpha: 0.6)
+                              : AppColors.border,
                           width: isFailed ? 1.2 : 0.8,
                         ),
                       ),
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                        leading: Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: isFailed ? const Color(0xFF5E1717) : (isResit ? const Color(0xFF261D05) : AppColors.navy),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: isFailed ? const Color(0xFFF87171) : (isResit ? AppColors.gold : AppColors.border)),
+                      child: Material(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(10),
+                        clipBehavior: Clip.antiAlias,
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 6,
                           ),
-                          child: Center(
-                            child: Text(
-                              item['grade'],
-                              style: TextStyle(
-                                color: isFailed ? const Color(0xFFF87171) : (isResit ? AppColors.gold : AppColors.onNavy),
-                                fontSize: 18,
-                                fontWeight: FontWeight.w900,
+                          leading: Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: isFailed
+                                  ? const Color(0xFF5E1717)
+                                  : (isResit
+                                        ? const Color(0xFF261D05)
+                                        : AppColors.navy),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: isFailed
+                                    ? const Color(0xFFF87171)
+                                    : (isResit
+                                          ? AppColors.gold
+                                          : AppColors.border),
+                              ),
+                            ),
+                            child: Center(
+                              child: Text(
+                                item['grade'],
+                                style: TextStyle(
+                                  color: isFailed
+                                      ? const Color(0xFFF87171)
+                                      : (isResit
+                                            ? AppColors.gold
+                                            : AppColors.onNavy),
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w900,
+                                ),
                               ),
                             ),
                           ),
+                          title: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  item['code'],
+                                  style: const TextStyle(
+                                    color: AppColors.gold,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                '${item['totalScore']} / 100',
+                                style: const TextStyle(
+                                  color: AppColors.onNavy,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
+                          ),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const SizedBox(height: 3),
+                              Text(
+                                item['title'],
+                                style: const TextStyle(
+                                  color: AppColors.onNavy,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 4,
+                                children: [
+                                  Text(
+                                    'CA: ${item['caMark']}/30',
+                                    style: const TextStyle(
+                                      color: AppColors.muted,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Exam: ${item['examMark']}/70',
+                                    style: const TextStyle(
+                                      color: AppColors.muted,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                  Text(
+                                    '(${item['sessionType']})',
+                                    style: TextStyle(
+                                      color: isFailed
+                                          ? const Color(0xFFF87171)
+                                          : AppColors.gold,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          trailing: const Icon(
+                            Icons.arrow_forward_ios,
+                            size: 13,
+                            color: AppColors.muted,
+                          ),
+                          onTap: () => _showResultDetailModal(item),
                         ),
-                        title: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(item['code'], style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 13)),
-                            Text('${item['totalScore']} / 100', style: const TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.w700, fontSize: 13)),
-                          ],
-                        ),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const SizedBox(height: 3),
-                            Text(item['title'], style: const TextStyle(color: AppColors.onNavy, fontSize: 12, fontWeight: FontWeight.w500)),
-                            const SizedBox(height: 3),
-                            Row(
-                              children: [
-                                Text('CA: ${item['caMark']}/30', style: const TextStyle(color: AppColors.muted, fontSize: 11)),
-                                const SizedBox(width: 8),
-                                Text('Exam: ${item['examMark']}/70', style: const TextStyle(color: AppColors.muted, fontSize: 11)),
-                                const SizedBox(width: 8),
-                                Text('(${item['sessionType']})', style: TextStyle(color: isFailed ? const Color(0xFFF87171) : AppColors.gold, fontSize: 10, fontWeight: FontWeight.bold)),
-                              ],
-                            ),
-                          ],
-                        ),
-                        trailing: const Icon(Icons.arrow_forward_ios, size: 13, color: AppColors.muted),
-                        onTap: () => _showResultDetailModal(item),
                       ),
                     );
                   },

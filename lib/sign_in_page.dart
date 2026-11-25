@@ -91,10 +91,14 @@ class _SignInPageState extends State<SignInPage> {
       if (result.role == DashboardRole.superAdmin ||
           result.role == DashboardRole.admin) {
         if (!mounted) return;
-        final verified = await _showTwoFactorOtpDialog(result.email, result.role);
+        final verified = await _showTwoFactorOtpDialog(
+          result.email,
+          result.role,
+        );
         if (!verified) {
           try {
-            await (widget.supabaseClient ?? Supabase.instance.client).auth.signOut();
+            await (widget.supabaseClient ?? Supabase.instance.client).auth
+                .signOut();
           } catch (_) {}
           if (mounted) {
             setState(() {
@@ -152,7 +156,8 @@ class _SignInPageState extends State<SignInPage> {
           ),
           onSignOut: () async {
             try {
-              await (widget.supabaseClient ?? Supabase.instance.client).auth.signOut();
+              await (widget.supabaseClient ?? Supabase.instance.client).auth
+                  .signOut();
             } catch (_) {}
             await _store.clearToken();
             if (!mounted) return;
@@ -168,8 +173,7 @@ class _SignInPageState extends State<SignInPage> {
     );
   }
 
-  Future<bool> _showTwoFactorOtpDialog(
-      String email, DashboardRole role) async {
+  Future<bool> _showTwoFactorOtpDialog(String email, DashboardRole role) async {
     final otpController = TextEditingController();
     String? otpError;
 
@@ -234,8 +238,10 @@ class _SignInPageState extends State<SignInPage> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(dialogCtx).pop(false),
-                  child: const Text('Cancel',
-                      style: TextStyle(color: AppColors.muted)),
+                  child: const Text(
+                    'Cancel',
+                    style: TextStyle(color: AppColors.muted),
+                  ),
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
@@ -306,7 +312,10 @@ class _SignInPageState extends State<SignInPage> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 16.0,
+            ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
               child: Form(
@@ -323,7 +332,10 @@ class _SignInPageState extends State<SignInPage> {
                             height: 84,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              border: Border.all(color: AppColors.gold, width: 2),
+                              border: Border.all(
+                                color: AppColors.gold,
+                                width: 2,
+                              ),
                               boxShadow: [
                                 BoxShadow(
                                   color: AppColors.gold.withValues(alpha: 0.15),
@@ -380,10 +392,7 @@ class _SignInPageState extends State<SignInPage> {
                     const SizedBox(height: 6),
                     const Text(
                       'Access courses, results, attendance, and student services',
-                      style: TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 12.5,
-                      ),
+                      style: TextStyle(color: AppColors.muted, fontSize: 12.5),
                     ),
                     const SizedBox(height: 20),
 
@@ -399,7 +408,9 @@ class _SignInPageState extends State<SignInPage> {
                           color: const Color(0xFF2A1515),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                            color: const Color(0xFFF87171).withValues(alpha: 0.8),
+                            color: const Color(
+                              0xFFF87171,
+                            ).withValues(alpha: 0.8),
                           ),
                         ),
                         child: Row(
@@ -619,8 +630,9 @@ class _SignInPageState extends State<SignInPage> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.gold,
                         foregroundColor: AppColors.navyDeep,
-                        disabledBackgroundColor:
-                            AppColors.gold.withValues(alpha: 0.5),
+                        disabledBackgroundColor: AppColors.gold.withValues(
+                          alpha: 0.5,
+                        ),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -666,9 +678,8 @@ class _SignInPageState extends State<SignInPage> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => RegisterPage(
-                                  sessionStore: _store,
-                                ),
+                                builder: (context) =>
+                                    RegisterPage(sessionStore: _store),
                               ),
                             );
                           },

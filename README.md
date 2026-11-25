@@ -2,7 +2,7 @@
 
 Flutter mobile/web client + Supabase backend for **Liah Academy School Management System (LA-SMS)**.
 
-## Architecture
+## Where to Build UI Pages
 
 - **Flutter Client:** Beginner-friendly feature-first layout under `lib/features/`, **Riverpod** state management + **go_router** navigation. Each feature uses `models/`, `services/`, `providers/`, `screens/`, and `widgets/`.
 - **Theme:** Liah Academy brand palette (`AppColors.navy`, `AppColors.navyDeep`, `AppColors.gold`, `AppColors.onNavy`) defined in `lib/app/theme/`.
@@ -56,6 +56,68 @@ liah_app/
         ├── staff/
         └── students/                  ← Student directory and create-student screen
 ```
+You do **not** need to understand every folder to add a page. For most UI work,
+start in `lib/features/`.
+
+```text
+lib/
+├── app/                 App startup, navigation, and shared colors/styles
+├── core/                Shared widgets and helpers used by multiple features
+└── features/            The actual parts of the school system
+    ├── authentication/  Sign in and password reset
+    ├── dashboard/       Main workspace after sign in
+    ├── students/        Student list and create-student pages
+    └── ...              Other school features
+```
+
+There are many feature folders because the app has many parts (academics,
+attendance, finance, results, and more). Each feature keeps its own code
+together. You usually only need to open the feature you are working on.
+
+### The three folders inside a feature
+
+Most features use the same three folders:
+
+| Folder | What goes here | When you need it |
+|--------|----------------|------------------|
+| `presentation/` | Screens, widgets, and page state | Building or changing the UI |
+| `domain/` | Feature rules and data definitions | Changing what the feature does |
+| `data/` | Supabase and other data access | Connecting the feature to real data |
+
+**To build a visual page, start in `presentation/`.** Existing examples:
+
+- `lib/features/students/presentation/screens/student_list_screen.dart`
+- `lib/features/students/presentation/screens/create_student_screen.dart`
+- `lib/features/course_registration/presentation/screens/course_registration_screen.dart`
+
+### Add a page in four steps
+
+1. Choose the matching folder under `lib/features/`. For example, put a new
+   student page in `lib/features/students/`.
+2. Create the screen under that feature's `presentation/screens/` folder.
+3. Build the layout with Flutter widgets. Use `lib/app/theme/` for app colors
+   and `lib/core/widgets/` for reusable widgets.
+4. If the page needs a URL or must be reachable from another page, add a route
+   in `lib/app/router/app_router.dart`.
+
+You do **not** need to change `data/`, `domain/`, or Supabase just to make a
+static UI mockup. Add data integration later when the design is ready.
+
+## Project Map
+
+| Location | Purpose |
+|----------|---------|
+| `lib/` | Flutter app code |
+| `lib/features/` | Screens and logic, grouped by school feature |
+| `lib/app/router/` | Page navigation and routes |
+| `lib/app/theme/` | Colors and app-wide styling |
+| `lib/core/widgets/` | Widgets shared across features |
+| `supabase/migrations/` | Database schema and security policy changes |
+| `supabase/functions/` | Backend functions |
+| `docs/` | Backend and data model documentation |
+| `test/` | Automated tests |
+| `pubspec.yaml` | Flutter packages and asset configuration |
+| `.env` | Local app configuration; do not commit this file |
 
 ## Supabase Environments
 
@@ -65,24 +127,19 @@ liah_app/
 | Staging | `la-sms-staging` | Pre-release UAT & payment sandbox verification |
 | Production | `la-sms-prod` | Live academic & financial records |
 
-## Quick Start
+## Run the App
 
-### 1. Supabase (Local)
+From the project folder in PowerShell:
 
-Requires the [Supabase CLI](https://supabase.com/docs/guides/cli).
-
-```bash
-supabase start
-supabase db reset          # Applies migrations + supabase/seed.sql
-supabase functions serve   # Serves Edge Functions locally
-```
-
-### 2. Flutter Client
-
-1. Copy `.env.example` → `.env` and set `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
-2. Install packages and run:
-
-```bash
+```powershell
 flutter pub get
-flutter run
+flutter run -d web-server --web-port 8080
 ```
+
+Open `http://localhost:8080` in a browser. If Flutter reports that `.env` is
+missing, create it from `.env.example` and set the Supabase URL and publishable
+key for your project. Avoid copying the template over an existing `.env`,
+because that replaces its current settings.
+
+To work on a UI mockup, Supabase does not need to be connected yet. You can
+build the layout first and connect real data later.

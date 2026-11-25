@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import 'app_colors.dart';
 import 'reset_password_page.dart';
@@ -11,8 +14,10 @@ class StudentProfilePage extends StatefulWidget {
     this.email = 'student@liah.com',
     this.program = 'B.Eng. Software Engineering',
     this.level = 'Level 200 (Year 2)',
-    this.cohort = 'Cohort 2024/2025',
+    this.cohort = '2024/2025 Intake',
     this.enrollmentStatus = 'Active / Registered',
+    this.profilePhotoBytes,
+    this.onProfilePhotoChanged,
   });
 
   final String studentName;
@@ -22,6 +27,8 @@ class StudentProfilePage extends StatefulWidget {
   final String level;
   final String cohort;
   final String enrollmentStatus;
+  final Uint8List? profilePhotoBytes;
+  final ValueChanged<Uint8List?>? onProfilePhotoChanged;
 
   @override
   State<StudentProfilePage> createState() => _StudentProfilePageState();
@@ -47,6 +54,19 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
     _address = 'Biyem-Assi, Yaoundé, Cameroon';
   }
 
+  Future<void> _pickProfilePhoto() async {
+    final image = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1200,
+      maxHeight: 1200,
+      imageQuality: 85,
+    );
+    if (image == null) return;
+
+    final bytes = await image.readAsBytes();
+    widget.onProfilePhotoChanged?.call(bytes);
+  }
+
   void _showEditPermittedFieldsDialog() {
     final phoneController = TextEditingController(text: _phone);
     final personalEmailController = TextEditingController(text: _personalEmail);
@@ -63,7 +83,11 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
               SizedBox(width: 8),
               Text(
                 'Edit Contact Details',
-                style: TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: AppColors.onNavy,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
@@ -74,7 +98,11 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
               children: [
                 const Text(
                   'Note: Academic details, name, and official matricule can only be changed by the Central Admissions Office.',
-                  style: TextStyle(color: AppColors.muted, fontSize: 11, height: 1.3),
+                  style: TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 11,
+                    height: 1.3,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 TextField(
@@ -115,7 +143,10 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel', style: TextStyle(color: AppColors.muted)),
+              child: const Text(
+                'Cancel',
+                style: TextStyle(color: AppColors.muted),
+              ),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.gold),
@@ -133,7 +164,13 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                   ),
                 );
               },
-              child: const Text('Save Changes', style: TextStyle(color: AppColors.navyDeep, fontWeight: FontWeight.bold)),
+              child: const Text(
+                'Save Changes',
+                style: TextStyle(
+                  color: AppColors.navyDeep,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ],
         );
@@ -159,7 +196,14 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                 children: [
                   Icon(Icons.security, color: AppColors.gold),
                   SizedBox(width: 8),
-                  Text('Password & Security Options', style: TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold)),
+                  Text(
+                    'Password & Security Options',
+                    style: TextStyle(
+                      color: AppColors.onNavy,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -171,14 +215,21 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.lock_reset, color: AppColors.gold),
-                title: const Text('Change Password', style: TextStyle(color: AppColors.onNavy)),
-                subtitle: const Text('Update your active portal password', style: TextStyle(color: AppColors.muted, fontSize: 11)),
+                title: const Text(
+                  'Change Password',
+                  style: TextStyle(color: AppColors.onNavy),
+                ),
+                subtitle: const Text(
+                  'Update your active portal password',
+                  style: TextStyle(color: AppColors.muted, fontSize: 11),
+                ),
                 onTap: () {
                   Navigator.pop(ctx);
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => const ResetPasswordPage(initialSessionValid: true),
+                      builder: (_) =>
+                          const ResetPasswordPage(initialSessionValid: true),
                     ),
                   );
                 },
@@ -200,29 +251,72 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
             children: [
               Icon(Icons.support_agent, color: AppColors.gold),
               SizedBox(width: 8),
-              Text('Academic & IT Support', style: TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold)),
+              Text(
+                'Academic & IT Support',
+                style: TextStyle(
+                  color: AppColors.onNavy,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ],
           ),
           content: const Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Academic Advisor: Dr. Paul F. Tiku', style: TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold)),
-              Text('Email: p.tiku@liah.edu.cm', style: TextStyle(color: AppColors.muted, fontSize: 12)),
-              Text('Office: Department of Software Engineering, Amphi 2B', style: TextStyle(color: AppColors.muted, fontSize: 12)),
+              Text(
+                'Academic Advisor: Dr. Paul F. Tiku',
+                style: TextStyle(
+                  color: AppColors.onNavy,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                'Email: p.tiku@liah.edu.cm',
+                style: TextStyle(color: AppColors.muted, fontSize: 12),
+              ),
+              Text(
+                'Office: Department of Software Engineering, Amphi 2B',
+                style: TextStyle(color: AppColors.muted, fontSize: 12),
+              ),
               SizedBox(height: 14),
-              Text('Registrar Admissions Desk:', style: TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold)),
-              Text('Email: registry@liah.edu.cm • Hotline: +237 222 34 56 78', style: TextStyle(color: AppColors.muted, fontSize: 12)),
+              Text(
+                'Registrar Admissions Desk:',
+                style: TextStyle(
+                  color: AppColors.onNavy,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                'Email: registry@liah.edu.cm • Hotline: +237 222 34 56 78',
+                style: TextStyle(color: AppColors.muted, fontSize: 12),
+              ),
               SizedBox(height: 14),
-              Text('Campus IT Helpdesk:', style: TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold)),
-              Text('support@liah.edu.cm • WhatsApp: +237 670 00 00 01', style: TextStyle(color: AppColors.muted, fontSize: 12)),
+              Text(
+                'Campus IT Helpdesk:',
+                style: TextStyle(
+                  color: AppColors.onNavy,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                'support@liah.edu.cm • WhatsApp: +237 670 00 00 01',
+                style: TextStyle(color: AppColors.muted, fontSize: 12),
+              ),
             ],
           ),
           actions: [
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.gold),
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Close', style: TextStyle(color: AppColors.navyDeep, fontWeight: FontWeight.bold)),
+              child: const Text(
+                'Close',
+                style: TextStyle(
+                  color: AppColors.navyDeep,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ],
         );
@@ -237,7 +331,10 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
       appBar: AppBar(
         backgroundColor: AppColors.navy,
         elevation: 0,
-        title: const Text('Student Profile', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+        title: const Text(
+          'Student Profile',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.edit, color: AppColors.gold),
@@ -256,43 +353,96 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
               Center(
                 child: Column(
                   children: [
-                    Container(
-                      width: 90,
-                      height: 90,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.gold, width: 2.5),
-                        color: AppColors.navyDeep,
-                      ),
-                      child: ClipOval(
-                        child: Image.asset(
-                          'assets/images/logo.png',
-                          fit: BoxFit.cover,
-                          errorBuilder: (ctx, err, stack) => Center(
-                            child: Text(
-                              widget.studentName.isNotEmpty ? widget.studentName[0] : 'S',
-                              style: const TextStyle(color: AppColors.gold, fontSize: 36, fontWeight: FontWeight.bold),
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Container(
+                          width: 90,
+                          height: 90,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AppColors.gold,
+                              width: 2.5,
+                            ),
+                            color: AppColors.navyDeep,
+                          ),
+                          child: ClipOval(
+                            child: widget.profilePhotoBytes == null
+                                ? Image.asset(
+                                    'assets/images/logo.png',
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (ctx, err, stack) => Center(
+                                      child: Text(
+                                        widget.studentName.isNotEmpty
+                                            ? widget.studentName[0]
+                                            : 'S',
+                                        style: const TextStyle(
+                                          color: AppColors.gold,
+                                          fontSize: 36,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                : Image.memory(
+                                    widget.profilePhotoBytes!,
+                                    fit: BoxFit.cover,
+                                  ),
+                          ),
+                        ),
+                        Positioned(
+                          right: -2,
+                          bottom: -2,
+                          child: Material(
+                            color: AppColors.gold,
+                            shape: const CircleBorder(),
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: _pickProfilePhoto,
+                              child: const Padding(
+                                padding: EdgeInsets.all(8),
+                                child: Icon(
+                                  Icons.camera_alt_rounded,
+                                  size: 18,
+                                  color: AppColors.navyDeep,
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                      ),
+                      ],
                     ),
                     const SizedBox(height: 10),
                     Text(
                       widget.studentName,
-                      style: const TextStyle(color: AppColors.onNavy, fontSize: 20, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        color: AppColors.onNavy,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.surface,
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: AppColors.gold.withValues(alpha: 0.6)),
+                        border: Border.all(
+                          color: AppColors.gold.withValues(alpha: 0.6),
+                        ),
                       ),
                       child: Text(
                         'MATRICULE: ${widget.matricule}',
-                        style: const TextStyle(color: AppColors.gold, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.8),
+                        style: const TextStyle(
+                          color: AppColors.gold,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.8,
+                        ),
                       ),
                     ),
                   ],
@@ -304,11 +454,32 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
               _buildSectionHeader('ACADEMIC ENROLLMENT DETAILS (LOCKED)'),
               const SizedBox(height: 8),
               _buildInfoContainer([
-                _buildInfoRow('Degree Program', widget.program, Icons.school_outlined),
-                _buildInfoRow('Academic Level', widget.level, Icons.layers_outlined),
-                _buildInfoRow('Intake Cohort', widget.cohort, Icons.group_outlined),
-                _buildInfoRow('Enrollment Status', widget.enrollmentStatus, Icons.verified_user_outlined, isSuccess: true),
-                _buildInfoRow('Official Institutional Email', widget.email, Icons.mark_email_read_outlined),
+                _buildInfoRow(
+                  'Degree Program',
+                  widget.program,
+                  Icons.school_outlined,
+                ),
+                _buildInfoRow(
+                  'Academic Level',
+                  widget.level,
+                  Icons.layers_outlined,
+                ),
+                _buildInfoRow(
+                  'Intake Cohort',
+                  widget.cohort,
+                  Icons.group_outlined,
+                ),
+                _buildInfoRow(
+                  'Enrollment Status',
+                  widget.enrollmentStatus,
+                  Icons.verified_user_outlined,
+                  isSuccess: true,
+                ),
+                _buildInfoRow(
+                  'Official Institutional Email',
+                  widget.email,
+                  Icons.mark_email_read_outlined,
+                ),
               ]),
               const SizedBox(height: 20),
 
@@ -316,18 +487,41 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _buildSectionHeader('CONTACT DETAILS (PERMITTED TO EDIT)'),
+                  Expanded(
+                    child: _buildSectionHeader(
+                      'CONTACT DETAILS (PERMITTED TO EDIT)',
+                    ),
+                  ),
                   InkWell(
                     onTap: _showEditPermittedFieldsDialog,
-                    child: const Text('Edit', style: TextStyle(color: AppColors.gold, fontSize: 12, fontWeight: FontWeight.bold)),
+                    child: const Text(
+                      'Edit',
+                      style: TextStyle(
+                        color: AppColors.gold,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 8),
               _buildInfoContainer([
-                _buildInfoRow('Mobile Phone', _phone, Icons.phone_android_outlined),
-                _buildInfoRow('Personal Email', _personalEmail, Icons.email_outlined),
-                _buildInfoRow('Residential Address', _address, Icons.home_outlined),
+                _buildInfoRow(
+                  'Mobile Phone',
+                  _phone,
+                  Icons.phone_android_outlined,
+                ),
+                _buildInfoRow(
+                  'Personal Email',
+                  _personalEmail,
+                  Icons.email_outlined,
+                ),
+                _buildInfoRow(
+                  'Residential Address',
+                  _address,
+                  Icons.home_outlined,
+                ),
               ]),
               const SizedBox(height: 20),
 
@@ -335,10 +529,26 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
               _buildSectionHeader('GUARDIAN & SPONSOR INFORMATION'),
               const SizedBox(height: 8),
               _buildInfoContainer([
-                _buildInfoRow('Guardian Name', _guardianName, Icons.person_outline),
-                _buildInfoRow('Relationship', _guardianRelation, Icons.family_restroom_outlined),
-                _buildInfoRow('Guardian Phone', _guardianPhone, Icons.phone_outlined),
-                _buildInfoRow('Guardian Email', _guardianEmail, Icons.mail_outline),
+                _buildInfoRow(
+                  'Guardian Name',
+                  _guardianName,
+                  Icons.person_outline,
+                ),
+                _buildInfoRow(
+                  'Relationship',
+                  _guardianRelation,
+                  Icons.family_restroom_outlined,
+                ),
+                _buildInfoRow(
+                  'Guardian Phone',
+                  _guardianPhone,
+                  Icons.phone_outlined,
+                ),
+                _buildInfoRow(
+                  'Guardian Email',
+                  _guardianEmail,
+                  Icons.mail_outline,
+                ),
               ]),
               const SizedBox(height: 24),
 
@@ -351,11 +561,19 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                         foregroundColor: AppColors.gold,
                         side: const BorderSide(color: AppColors.gold),
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                       onPressed: _showPasswordOptions,
                       icon: const Icon(Icons.lock_outline, size: 16),
-                      label: const Text('Password', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
+                      label: const Text(
+                        'Password',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -365,11 +583,23 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                         backgroundColor: AppColors.surface,
                         foregroundColor: AppColors.onNavy,
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                       onPressed: _showSupportOptions,
-                      icon: const Icon(Icons.support_agent, size: 16, color: AppColors.gold),
-                      label: const Text('Support Desk', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
+                      icon: const Icon(
+                        Icons.support_agent,
+                        size: 16,
+                        color: AppColors.gold,
+                      ),
+                      label: const Text(
+                        'Support Desk',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -385,7 +615,12 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
   Widget _buildSectionHeader(String title) {
     return Text(
       title,
-      style: const TextStyle(color: AppColors.muted, fontSize: 10.5, fontWeight: FontWeight.bold, letterSpacing: 0.6),
+      style: const TextStyle(
+        color: AppColors.muted,
+        fontSize: 10.5,
+        fontWeight: FontWeight.bold,
+        letterSpacing: 0.6,
+      ),
     );
   }
 
@@ -402,7 +637,11 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
             children: [
               rows[i],
               if (i < rows.length - 1)
-                const Divider(height: 1, thickness: 0.6, color: AppColors.border),
+                const Divider(
+                  height: 1,
+                  thickness: 0.6,
+                  color: AppColors.border,
+                ),
             ],
           );
         }),
@@ -410,23 +649,37 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
     );
   }
 
-  Widget _buildInfoRow(String label, String value, IconData icon, {bool isSuccess = false}) {
+  Widget _buildInfoRow(
+    String label,
+    String value,
+    IconData icon, {
+    bool isSuccess = false,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: isSuccess ? const Color(0xFF34D399) : AppColors.gold),
+          Icon(
+            icon,
+            size: 18,
+            color: isSuccess ? const Color(0xFF34D399) : AppColors.gold,
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: const TextStyle(color: AppColors.muted, fontSize: 11)),
+                Text(
+                  label,
+                  style: const TextStyle(color: AppColors.muted, fontSize: 11),
+                ),
                 const SizedBox(height: 2),
                 Text(
                   value,
                   style: TextStyle(
-                    color: isSuccess ? const Color(0xFF34D399) : AppColors.onNavy,
+                    color: isSuccess
+                        ? const Color(0xFF34D399)
+                        : AppColors.onNavy,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),

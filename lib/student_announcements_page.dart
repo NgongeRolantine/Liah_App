@@ -6,7 +6,8 @@ class StudentAnnouncementsPage extends StatefulWidget {
   const StudentAnnouncementsPage({super.key});
 
   @override
-  State<StudentAnnouncementsPage> createState() => _StudentAnnouncementsPageState();
+  State<StudentAnnouncementsPage> createState() =>
+      _StudentAnnouncementsPageState();
 }
 
 class _StudentAnnouncementsPageState extends State<StudentAnnouncementsPage> {
@@ -35,7 +36,8 @@ class _StudentAnnouncementsPageState extends State<StudentAnnouncementsPage> {
     },
     {
       'id': 'ann-3',
-      'title': 'Guest Lecture: Industrial Cloud Infrastructure in Central Africa',
+      'title':
+          'Guest Lecture: Industrial Cloud Infrastructure in Central Africa',
       'message':
           'The Department of Software Engineering invites all Level 200 and Level 300 engineering students to a special lecture on DevOps, Kubernetes, and regional data sovereignty in Amphi 250 on Wednesday 28 October at 15:00.',
       'date': '15 Oct 2026',
@@ -80,30 +82,58 @@ class _StudentAnnouncementsPageState extends State<StudentAnnouncementsPage> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.goldTint,
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           notice['category'],
-                          style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 11),
+                          style: const TextStyle(
+                            color: AppColors.gold,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                          ),
                         ),
                       ),
-                      Text(notice['date'], style: const TextStyle(color: AppColors.muted, fontSize: 11)),
+                      Text(
+                        notice['date'],
+                        style: const TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 11,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 12),
                   Text(
                     notice['title'],
-                    style: const TextStyle(color: AppColors.onNavy, fontSize: 17, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      color: AppColors.onNavy,
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 6),
-                  Text('Published by: ${notice['publisher']}', style: const TextStyle(color: AppColors.gold, fontSize: 12, fontWeight: FontWeight.w600)),
+                  Text(
+                    'Published by: ${notice['publisher']}',
+                    style: const TextStyle(
+                      color: AppColors.gold,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const Divider(color: AppColors.border, height: 24),
                   Text(
                     notice['message'],
-                    style: const TextStyle(color: AppColors.onNavy, fontSize: 13.5, height: 1.5),
+                    style: const TextStyle(
+                      color: AppColors.onNavy,
+                      fontSize: 13.5,
+                      height: 1.5,
+                    ),
                   ),
                   if (notice['attachment'] != null) ...[
                     const SizedBox(height: 20),
@@ -116,14 +146,31 @@ class _StudentAnnouncementsPageState extends State<StudentAnnouncementsPage> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.picture_as_pdf, color: AppColors.gold, size: 24),
+                          const Icon(
+                            Icons.picture_as_pdf,
+                            color: AppColors.gold,
+                            size: 24,
+                          ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('Official Attachment', style: TextStyle(color: AppColors.muted, fontSize: 10)),
-                                Text(notice['attachment']!, style: const TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold, fontSize: 12)),
+                                const Text(
+                                  'Official Attachment',
+                                  style: TextStyle(
+                                    color: AppColors.muted,
+                                    fontSize: 10,
+                                  ),
+                                ),
+                                Text(
+                                  notice['attachment']!,
+                                  style: const TextStyle(
+                                    color: AppColors.onNavy,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -131,17 +178,31 @@ class _StudentAnnouncementsPageState extends State<StudentAnnouncementsPage> {
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.gold,
                               foregroundColor: AppColors.navyDeep,
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
                               minimumSize: Size.zero,
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
                             onPressed: () {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Downloading ${notice['attachment']}...'), backgroundColor: const Color(0xFF0F5132)),
+                                SnackBar(
+                                  content: Text(
+                                    'Downloading ${notice['attachment']}...',
+                                  ),
+                                  backgroundColor: const Color(0xFF0F5132),
+                                ),
                               );
                             },
                             icon: const Icon(Icons.download, size: 14),
-                            label: const Text('Download', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                            label: const Text(
+                              'Download',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -149,9 +210,18 @@ class _StudentAnnouncementsPageState extends State<StudentAnnouncementsPage> {
                   ],
                   const SizedBox(height: 20),
                   ElevatedButton(
-                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.gold, minimumSize: const Size.fromHeight(42)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.gold,
+                      minimumSize: const Size.fromHeight(42),
+                    ),
                     onPressed: () => Navigator.pop(ctx),
-                    child: const Text('Close', style: TextStyle(color: AppColors.navyDeep, fontWeight: FontWeight.bold)),
+                    child: const Text(
+                      'Close',
+                      style: TextStyle(
+                        color: AppColors.navyDeep,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -169,7 +239,10 @@ class _StudentAnnouncementsPageState extends State<StudentAnnouncementsPage> {
       appBar: AppBar(
         backgroundColor: AppColors.navy,
         elevation: 0,
-        title: const Text('Announcements Board', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+        title: const Text(
+          'Announcements Board',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+        ),
       ),
       body: SafeArea(
         child: ListView.builder(
@@ -185,12 +258,17 @@ class _StudentAnnouncementsPageState extends State<StudentAnnouncementsPage> {
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: isRead ? AppColors.border : AppColors.gold.withValues(alpha: 0.6),
+                  color: isRead
+                      ? AppColors.border
+                      : AppColors.gold.withValues(alpha: 0.6),
                   width: isRead ? 0.8 : 1.2,
                 ),
               ),
               child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 leading: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
@@ -198,7 +276,9 @@ class _StudentAnnouncementsPageState extends State<StudentAnnouncementsPage> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
-                    notice['attachment'] != null ? Icons.attach_file : Icons.campaign_outlined,
+                    notice['attachment'] != null
+                        ? Icons.attach_file
+                        : Icons.campaign_outlined,
                     color: isRead ? AppColors.muted : AppColors.gold,
                     size: 22,
                   ),
@@ -210,14 +290,19 @@ class _StudentAnnouncementsPageState extends State<StudentAnnouncementsPage> {
                         width: 7,
                         height: 7,
                         margin: const EdgeInsets.only(right: 6),
-                        decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.gold),
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.gold,
+                        ),
                       ),
                     Expanded(
                       child: Text(
                         notice['title'],
                         style: TextStyle(
                           color: AppColors.onNavy,
-                          fontWeight: isRead ? FontWeight.w600 : FontWeight.bold,
+                          fontWeight: isRead
+                              ? FontWeight.w600
+                              : FontWeight.bold,
                           fontSize: 13.5,
                         ),
                       ),
@@ -232,19 +317,42 @@ class _StudentAnnouncementsPageState extends State<StudentAnnouncementsPage> {
                       notice['message'],
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: AppColors.muted, fontSize: 11.5),
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 11.5,
+                      ),
                     ),
                     const SizedBox(height: 6),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 4,
                       children: [
-                        Text('${notice['publisher']} • ${notice['date']}', style: const TextStyle(color: AppColors.gold, fontSize: 10, fontWeight: FontWeight.bold)),
+                        Text(
+                          '${notice['publisher']} • ${notice['date']}',
+                          style: const TextStyle(
+                            color: AppColors.gold,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         if (notice['attachment'] != null)
                           const Row(
                             children: [
-                              Icon(Icons.attachment, size: 12, color: AppColors.muted),
+                              Icon(
+                                Icons.attachment,
+                                size: 12,
+                                color: AppColors.muted,
+                              ),
                               SizedBox(width: 2),
-                              Text('PDF Attached', style: TextStyle(color: AppColors.muted, fontSize: 10)),
+                              Text(
+                                'PDF Attached',
+                                style: TextStyle(
+                                  color: AppColors.muted,
+                                  fontSize: 10,
+                                ),
+                              ),
                             ],
                           ),
                       ],

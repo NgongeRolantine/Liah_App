@@ -15,7 +15,8 @@ class StaffCourseItem {
   final int credits;
   final String scheduleTime;
   final String venue;
-  final String gradeSheetStatus; // 'Draft' | 'Submitted' | 'Approved' | 'Returned'
+  final String
+  gradeSheetStatus; // 'Draft' | 'Submitted' | 'Approved' | 'Returned'
 
   const StaffCourseItem({
     required this.code,
@@ -37,10 +38,7 @@ class StaffCourseItem {
 class StaffCoursesPage extends StatefulWidget {
   final Function(StaffCourseItem course)? onSelectCourse;
 
-  const StaffCoursesPage({
-    super.key,
-    this.onSelectCourse,
-  });
+  const StaffCoursesPage({super.key, this.onSelectCourse});
 
   @override
   State<StaffCoursesPage> createState() => _StaffCoursesPageState();
@@ -91,13 +89,15 @@ class _StaffCoursesPageState extends State<StaffCoursesPage> {
 
   List<StaffCourseItem> get _filteredCourses {
     return _assignedCourses.where((c) {
-      final matchesSearch = _searchQuery.isEmpty ||
+      final matchesSearch =
+          _searchQuery.isEmpty ||
           c.code.toLowerCase().contains(_searchQuery.toLowerCase()) ||
           c.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
           c.program.toLowerCase().contains(_searchQuery.toLowerCase()) ||
           c.cohort.toLowerCase().contains(_searchQuery.toLowerCase());
 
-      final matchesSemester = _selectedSemester == 'All Semesters' ||
+      final matchesSemester =
+          _selectedSemester == 'All Semesters' ||
           c.semester.contains(_selectedSemester);
 
       return matchesSearch && matchesSemester;
@@ -118,7 +118,11 @@ class _StaffCoursesPageState extends State<StaffCoursesPage> {
           children: [
             Text(
               'My Assigned Courses',
-              style: TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: AppColors.onNavy,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             Text(
               'Teaching Portfolio • 2026/2027 Academic Year',
@@ -134,26 +138,43 @@ class _StaffCoursesPageState extends State<StaffCoursesPage> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: const BoxDecoration(
               color: AppColors.surface,
-              border: Border(bottom: BorderSide(color: AppColors.border, width: 0.8)),
+              border: Border(
+                bottom: BorderSide(color: AppColors.border, width: 0.8),
+              ),
             ),
             child: Column(
               children: [
                 TextField(
                   style: const TextStyle(color: AppColors.onNavy, fontSize: 13),
                   decoration: InputDecoration(
-                    hintText: 'Search by course code, title, program, or cohort...',
-                    hintStyle: const TextStyle(color: AppColors.muted, fontSize: 13),
-                    prefixIcon: const Icon(Icons.search, color: AppColors.gold, size: 20),
+                    hintText:
+                        'Search by course code, title, program, or cohort...',
+                    hintStyle: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 13,
+                    ),
+                    prefixIcon: const Icon(
+                      Icons.search,
+                      color: AppColors.gold,
+                      size: 20,
+                    ),
                     suffixIcon: _searchQuery.isNotEmpty
                         ? IconButton(
-                            icon: const Icon(Icons.clear, color: AppColors.muted, size: 18),
+                            icon: const Icon(
+                              Icons.clear,
+                              color: AppColors.muted,
+                              size: 18,
+                            ),
                             onPressed: () => setState(() => _searchQuery = ''),
                           )
                         : null,
                     filled: true,
                     fillColor: AppColors.navy,
                     isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: const BorderSide(color: AppColors.border),
@@ -175,21 +196,43 @@ class _StaffCoursesPageState extends State<StaffCoursesPage> {
                   children: [
                     Text(
                       '${filtered.length} Courses Found',
-                      style: const TextStyle(color: AppColors.muted, fontSize: 12, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     DropdownButton<String>(
                       value: _selectedSemester,
                       dropdownColor: AppColors.surface,
-                      style: const TextStyle(color: AppColors.gold, fontSize: 12, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        color: AppColors.gold,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
                       underline: const SizedBox.shrink(),
-                      icon: const Icon(Icons.filter_list, color: AppColors.gold, size: 16),
+                      icon: const Icon(
+                        Icons.filter_list,
+                        color: AppColors.gold,
+                        size: 16,
+                      ),
                       items: const [
-                        DropdownMenuItem(value: 'All Semesters', child: Text('All Semesters')),
-                        DropdownMenuItem(value: 'Semester 1', child: Text('Semester 1')),
-                        DropdownMenuItem(value: 'Semester 2', child: Text('Semester 2')),
+                        DropdownMenuItem(
+                          value: 'All Semesters',
+                          child: Text('All Semesters'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'Semester 1',
+                          child: Text('Semester 1'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'Semester 2',
+                          child: Text('Semester 2'),
+                        ),
                       ],
                       onChanged: (val) {
-                        if (val != null) setState(() => _selectedSemester = val);
+                        if (val != null)
+                          setState(() => _selectedSemester = val);
                       },
                     ),
                   ],
@@ -205,7 +248,11 @@ class _StaffCoursesPageState extends State<StaffCoursesPage> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.search_off, size: 48, color: AppColors.muted),
+                        const Icon(
+                          Icons.search_off,
+                          size: 48,
+                          color: AppColors.muted,
+                        ),
                         const SizedBox(height: 12),
                         Text(
                           'No assigned courses matching "$_searchQuery"',
@@ -272,7 +319,10 @@ class _StaffCoursesPageState extends State<StaffCoursesPage> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.navy,
                           borderRadius: BorderRadius.circular(6),
@@ -288,11 +338,17 @@ class _StaffCoursesPageState extends State<StaffCoursesPage> {
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: statusBadgeColor.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(4),
-                          border: Border.all(color: statusBadgeColor, width: 0.8),
+                          border: Border.all(
+                            color: statusBadgeColor,
+                            width: 0.8,
+                          ),
                         ),
                         child: Text(
                           course.gradeSheetStatus,
@@ -317,23 +373,53 @@ class _StaffCoursesPageState extends State<StaffCoursesPage> {
                   const SizedBox(height: 6),
                   Text(
                     '${course.program} • ${course.cohort}',
-                    style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 12,
+                    ),
                   ),
                   const SizedBox(height: 4),
-                  Row(
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      const Icon(Icons.people_alt_outlined, size: 14, color: AppColors.gold),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${course.enrolledCount} Students Enrolled',
-                        style: const TextStyle(color: AppColors.gold, fontSize: 11.5, fontWeight: FontWeight.bold),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.people_alt_outlined,
+                            size: 14,
+                            color: AppColors.gold,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${course.enrolledCount} Students',
+                            style: const TextStyle(
+                              color: AppColors.gold,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 14),
-                      const Icon(Icons.schedule, size: 14, color: AppColors.muted),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${course.credits} Credits • ${course.semester}',
-                        style: const TextStyle(color: AppColors.muted, fontSize: 11),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.schedule,
+                            size: 14,
+                            color: AppColors.muted,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${course.credits} Credits • ${course.semester}',
+                            style: const TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -350,37 +436,64 @@ class _StaffCoursesPageState extends State<StaffCoursesPage> {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 TextButton.icon(
-                  icon: const Icon(Icons.how_to_reg, size: 15, color: AppColors.gold),
-                  label: const Text('Attendance', style: TextStyle(color: AppColors.gold, fontSize: 11.5)),
+                  icon: const Icon(
+                    Icons.how_to_reg,
+                    size: 15,
+                    color: AppColors.gold,
+                  ),
+                  label: const Text(
+                    'Attendance',
+                    style: TextStyle(color: AppColors.gold, fontSize: 11.5),
+                  ),
                   onPressed: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => AttendanceRegisterPage(initialCourseCode: course.code),
+                        builder: (_) => AttendanceRegisterPage(
+                          initialCourseCode: course.code,
+                        ),
                       ),
                     );
                   },
                 ),
                 TextButton.icon(
-                  icon: const Icon(Icons.grade, size: 15, color: AppColors.gold),
-                  label: const Text('Grade Entry', style: TextStyle(color: AppColors.gold, fontSize: 11.5)),
+                  icon: const Icon(
+                    Icons.grade,
+                    size: 15,
+                    color: AppColors.gold,
+                  ),
+                  label: const Text(
+                    'Grade Entry',
+                    style: TextStyle(color: AppColors.gold, fontSize: 11.5),
+                  ),
                   onPressed: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => GradeEntryPage(initialCourseCode: course.code),
+                        builder: (_) =>
+                            GradeEntryPage(initialCourseCode: course.code),
                       ),
                     );
                   },
                 ),
                 TextButton.icon(
-                  icon: const Icon(Icons.group, size: 15, color: AppColors.gold),
-                  label: const Text('Class List', style: TextStyle(color: AppColors.gold, fontSize: 11.5)),
+                  icon: const Icon(
+                    Icons.group,
+                    size: 15,
+                    color: AppColors.gold,
+                  ),
+                  label: const Text(
+                    'Class List',
+                    style: TextStyle(color: AppColors.gold, fontSize: 11.5),
+                  ),
                   onPressed: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => StaffClassListPage(courseCode: course.code, courseTitle: course.title),
+                        builder: (_) => StaffClassListPage(
+                          courseCode: course.code,
+                          courseTitle: course.title,
+                        ),
                       ),
                     );
                   },

@@ -283,8 +283,10 @@ class _AttendanceRegisterPageState extends State<AttendanceRegisterPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             color: AppColors.surfaceRaised,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 10,
+              runSpacing: 8,
               children: [
                 _buildStatPill('Present', '$_presentCount', const Color(0xFF10B981)),
                 _buildStatPill('Absent', '$_absentCount', const Color(0xFFEF4444)),

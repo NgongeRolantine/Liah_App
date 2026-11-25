@@ -364,8 +364,9 @@ class _AssessmentSetupPageState extends State<AssessmentSetupPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    runSpacing: 6,
                     children: [
                       const Text(
                         'CONFIGURED WEIGHT TOTALS',
@@ -387,33 +388,51 @@ class _AssessmentSetupPageState extends State<AssessmentSetupPage> {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'CA Total: ${_totalCaWeight.toStringAsFixed(0)}% / 30%',
-                          style: TextStyle(
-                            color: (_totalCaWeight - 30.0).abs() < 0.01 ? const Color(0xFF34D399) : const Color(0xFFF87171),
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12.5,
-                          ),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final caTotal = Text(
+                        'CA Total: ${_totalCaWeight.toStringAsFixed(0)}% / 30%',
+                        style: TextStyle(
+                          color: (_totalCaWeight - 30.0).abs() < 0.01
+                              ? const Color(0xFF34D399)
+                              : const Color(0xFFF87171),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12.5,
                         ),
-                      ),
-                      Expanded(
-                        child: Text(
-                          'Final Exam: ${_examWeight.toStringAsFixed(0)}% / 70%',
-                          style: TextStyle(
-                            color: (_examWeight - 70.0).abs() < 0.01 ? const Color(0xFF34D399) : const Color(0xFFF87171),
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12.5,
-                          ),
+                      );
+                      final examTotal = Text(
+                        'Final Exam: ${_examWeight.toStringAsFixed(0)}% / 70%',
+                        style: TextStyle(
+                          color: (_examWeight - 70.0).abs() < 0.01
+                              ? const Color(0xFF34D399)
+                              : const Color(0xFFF87171),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12.5,
                         ),
-                      ),
-                      Text(
+                      );
+                      final total = Text(
                         'Total: ${_totalWeight.toStringAsFixed(0)}%',
-                        style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 13),
-                      ),
-                    ],
+                        style: const TextStyle(
+                          color: AppColors.gold,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      );
+
+                      if (constraints.maxWidth < 400) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [caTotal, examTotal, total],
+                        );
+                      }
+                      return Row(
+                        children: [
+                          Expanded(child: caTotal),
+                          Expanded(child: examTotal),
+                          total,
+                        ],
+                      );
+                    },
                   ),
                 ],
               ),

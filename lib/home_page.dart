@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -149,6 +151,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   late Future<DashboardData> _dashboardFuture;
+  Uint8List? _studentProfilePhoto;
 
   // Student mobile 4-tab index: 0: Home, 1: Academics, 2: Fees, 3: Results
   int _studentTabIndex = 0;
@@ -164,7 +167,8 @@ class _HomePageState extends State<HomePage> {
   int _facultyTabIndex = 0;
 
   // Faculty Grades state
-  int _facultyGradesFilterIndex = 0; // 0: All Students (42), 1: Missing CA (1), 2: Missing Exam (1)
+  int _facultyGradesFilterIndex =
+      0; // 0: All Students (42), 1: Missing CA (1), 2: Missing Exam (1)
   String _facultyGradesSearchQuery = '';
 
   // Faculty interactive grade entries: matricule -> custom exam score
@@ -179,11 +183,13 @@ class _HomePageState extends State<HomePage> {
   // Admin & Super Admin 4-tab index: 0: Overview, 1: Directory, 2: Finance (FCFA), 3: Timetable
   int _adminTabIndex = 0;
   String _adminDirectorySearchQuery = '';
-  int _adminDirectoryLevelFilter = 0; // 0: All, 1: Level 100, 2: Level 200, 3: Level 300, 4: Level 400
+  int _adminDirectoryLevelFilter =
+      0; // 0: All, 1: Level 100, 2: Level 200, 3: Level 300, 4: Level 400
 
   // Bursary Verification Console (Matching uploaded screenshot 04fcd5d0)
   bool _showBursaryVerificationScreen = false;
-  int _bursaryFilterIndex = 0; // 0: Urgent Audit (5), 1: All Pending (14), 2: Flagged (2)
+  int _bursaryFilterIndex =
+      0; // 0: Urgent Audit (5), 1: All Pending (14), 2: Flagged (2)
   bool _clarisseCleared = false;
   final Set<String> _clearedBursarySlips = {};
 
@@ -262,7 +268,7 @@ class _HomePageState extends State<HomePage> {
       'HOME DASHBOARD',
       'ACADEMICS & COURSES',
       'NOTIFICATIONS',
-      'STUDENT PROFILE'
+      'STUDENT PROFILE',
     ];
     final currentSection = tabSectionNames[_studentTabIndex];
     final isDesktop = MediaQuery.sizeOf(context).width >= 850;
@@ -270,6 +276,7 @@ class _HomePageState extends State<HomePage> {
     final studentPages = [
       StudentDashboardPage(
         data: data,
+        profilePhotoBytes: _studentProfilePhoto,
         onRefresh: () async => setState(_loadDashboard),
         onSignOut: widget.onSignOut,
       ),
@@ -279,6 +286,10 @@ class _HomePageState extends State<HomePage> {
         studentName: data.displayName.isNotEmpty ? data.displayName : 'Student',
         matricule: data.userId.isNotEmpty ? data.userId : 'LIAH-2024-SW0482',
         email: 'student@liah.com',
+        profilePhotoBytes: _studentProfilePhoto,
+        onProfilePhotoChanged: (bytes) {
+          setState(() => _studentProfilePhoto = bytes);
+        },
       ),
     ];
 
@@ -332,14 +343,11 @@ class _HomePageState extends State<HomePage> {
         },
       ),
       appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(64),
+        preferredSize: const Size.fromHeight(50),
         child: _buildStudentTopBar(data, currentSection),
       ),
       body: SafeArea(
-        child: IndexedStack(
-          index: _studentTabIndex,
-          children: studentPages,
-        ),
+        child: IndexedStack(index: _studentTabIndex, children: studentPages),
       ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
@@ -386,14 +394,18 @@ class _HomePageState extends State<HomePage> {
   Widget _buildStudentTopBar(DashboardData data, String currentSection) {
     return Container(
       color: AppColors.navyDeep,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       child: SafeArea(
         bottom: false,
         child: Row(
           children: [
             Builder(
               builder: (ctx) => IconButton(
-                icon: const Icon(Icons.menu_rounded, color: AppColors.onNavy, size: 24),
+                icon: const Icon(
+                  Icons.menu_rounded,
+                  color: AppColors.onNavy,
+                  size: 24,
+                ),
                 tooltip: 'Navigation Menu',
                 onPressed: () => Scaffold.of(ctx).openDrawer(),
                 padding: EdgeInsets.zero,
@@ -415,11 +427,8 @@ class _HomePageState extends State<HomePage> {
                 child: Image.asset(
                   'assets/images/logo.png',
                   fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => const Icon(
-                    Icons.school,
-                    color: AppColors.gold,
-                    size: 20,
-                  ),
+                  errorBuilder: (context, error, stackTrace) =>
+                      const Icon(Icons.school, color: AppColors.gold, size: 20),
                 ),
               ),
             ),
@@ -431,6 +440,8 @@ class _HomePageState extends State<HomePage> {
                 children: [
                   const Text(
                     'LIAH ACADEMY • CAMEROON',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: AppColors.onNavy,
                       fontSize: 12,
@@ -441,6 +452,8 @@ class _HomePageState extends State<HomePage> {
                   const SizedBox(height: 1),
                   Text(
                     '2026/2027 • S1 • LEVEL 200 (YEAR 2)',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: AppColors.gold,
                       fontSize: 9.5,
@@ -463,13 +476,18 @@ class _HomePageState extends State<HomePage> {
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text('Notice: Continuous assessment schedule released for Level 200.'),
+                        content: Text(
+                          'Notice: Continuous assessment schedule released for Level 200.',
+                        ),
                         behavior: SnackBarBehavior.floating,
                       ),
                     );
                   },
                   padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                  constraints: const BoxConstraints(
+                    minWidth: 36,
+                    minHeight: 36,
+                  ),
                 ),
                 Positioned(
                   top: 6,
@@ -485,7 +503,7 @@ class _HomePageState extends State<HomePage> {
                 ),
               ],
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 2),
             PopupMenuButton<String>(
               tooltip: 'Student Account & Profile',
               color: AppColors.surface,
@@ -535,9 +553,16 @@ class _HomePageState extends State<HomePage> {
                   value: 'settings',
                   child: Row(
                     children: [
-                      Icon(Icons.settings_outlined, color: AppColors.gold, size: 18),
+                      Icon(
+                        Icons.settings_outlined,
+                        color: AppColors.gold,
+                        size: 18,
+                      ),
                       SizedBox(width: 8),
-                      Text('Settings & Security', style: TextStyle(color: AppColors.onNavy, fontSize: 13)),
+                      Text(
+                        'Settings & Security',
+                        style: TextStyle(color: AppColors.onNavy, fontSize: 13),
+                      ),
                     ],
                   ),
                 ),
@@ -545,9 +570,16 @@ class _HomePageState extends State<HomePage> {
                   value: 'handbook',
                   child: Row(
                     children: [
-                      Icon(Icons.menu_book_outlined, color: AppColors.gold, size: 18),
+                      Icon(
+                        Icons.menu_book_outlined,
+                        color: AppColors.gold,
+                        size: 18,
+                      ),
                       SizedBox(width: 8),
-                      Text('Senate Academic Rules', style: TextStyle(color: AppColors.onNavy, fontSize: 13)),
+                      Text(
+                        'Senate Academic Rules',
+                        style: TextStyle(color: AppColors.onNavy, fontSize: 13),
+                      ),
                     ],
                   ),
                 ),
@@ -557,7 +589,13 @@ class _HomePageState extends State<HomePage> {
                     children: [
                       Icon(Icons.logout, color: Color(0xFFF87171), size: 18),
                       SizedBox(width: 8),
-                      Text('Sign out', style: TextStyle(color: Color(0xFFF87171), fontWeight: FontWeight.bold)),
+                      Text(
+                        'Sign out',
+                        style: TextStyle(
+                          color: Color(0xFFF87171),
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -596,8 +634,10 @@ class _HomePageState extends State<HomePage> {
     final roleTitle = role == DashboardRole.student
         ? 'Student • Level 200 (Year 2)'
         : (role == DashboardRole.teacher
-            ? 'Senior Lecturer • Faculty'
-            : (role == DashboardRole.superAdmin ? 'Super Administrator' : 'Administrator'));
+              ? 'Senior Lecturer • Faculty'
+              : (role == DashboardRole.superAdmin
+                    ? 'Super Administrator'
+                    : 'Administrator'));
 
     final menuItems = role == DashboardRole.student
         ? [
@@ -607,18 +647,18 @@ class _HomePageState extends State<HomePage> {
             (Icons.person_outline, 'Student Profile', 3),
           ]
         : (role == DashboardRole.teacher
-            ? [
-                (Icons.home_outlined, 'Home Dashboard', 0),
-                (Icons.menu_book_outlined, 'My Courses', 1),
-                (Icons.how_to_reg_outlined, 'Attendance Register', 2),
-                (Icons.person_outline, 'Faculty Profile', 3),
-              ]
-            : [
-                (Icons.dashboard_outlined, 'Operations Overview', 0),
-                (Icons.people_alt_outlined, 'Student Directory', 1),
-                (Icons.payments_outlined, 'Fee Ledger (FCFA)', 2),
-                (Icons.calendar_month_outlined, 'Timetable & Venues', 3),
-              ]);
+              ? [
+                  (Icons.home_outlined, 'Home Dashboard', 0),
+                  (Icons.menu_book_outlined, 'My Courses', 1),
+                  (Icons.how_to_reg_outlined, 'Attendance Register', 2),
+                  (Icons.person_outline, 'Faculty Profile', 3),
+                ]
+              : [
+                  (Icons.dashboard_outlined, 'Operations Overview', 0),
+                  (Icons.people_alt_outlined, 'Student Directory', 1),
+                  (Icons.payments_outlined, 'Fee Ledger (FCFA)', 2),
+                  (Icons.calendar_month_outlined, 'Timetable & Venues', 3),
+                ]);
 
     return Container(
       width: 250,
@@ -629,7 +669,9 @@ class _HomePageState extends State<HomePage> {
             Container(
               padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
               decoration: const BoxDecoration(
-                border: Border(bottom: BorderSide(color: AppColors.border, width: 0.8)),
+                border: Border(
+                  bottom: BorderSide(color: AppColors.border, width: 0.8),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -647,7 +689,8 @@ class _HomePageState extends State<HomePage> {
                           child: Image.asset(
                             'assets/images/logo.png',
                             fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) => const Icon(Icons.school, color: AppColors.gold),
+                            errorBuilder: (context, error, stackTrace) =>
+                                const Icon(Icons.school, color: AppColors.gold),
                           ),
                         ),
                       ),
@@ -684,7 +727,9 @@ class _HomePageState extends State<HomePage> {
                     decoration: BoxDecoration(
                       color: const Color(0xFF13204D),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
+                      border: Border.all(
+                        color: AppColors.border.withValues(alpha: 0.6),
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -702,11 +747,18 @@ class _HomePageState extends State<HomePage> {
                         const SizedBox(height: 2),
                         Text(
                           roleTitle,
-                          style: const TextStyle(color: AppColors.gold, fontSize: 10, fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                            color: AppColors.gold,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                         Text(
                           'Matricule: ${data.userId}',
-                          style: const TextStyle(color: AppColors.muted, fontSize: 9.5),
+                          style: const TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 9.5,
+                          ),
                         ),
                       ],
                     ),
@@ -723,7 +775,12 @@ class _HomePageState extends State<HomePage> {
                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     child: Text(
                       'MAIN NAVIGATION',
-                      style: TextStyle(color: AppColors.muted, fontSize: 9.5, fontWeight: FontWeight.bold, letterSpacing: 0.8),
+                      style: TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.8,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -732,24 +789,38 @@ class _HomePageState extends State<HomePage> {
                     return Container(
                       margin: const EdgeInsets.only(bottom: 6),
                       decoration: BoxDecoration(
-                        color: isSelected ? AppColors.gold.withValues(alpha: 0.15) : Colors.transparent,
+                        color: isSelected
+                            ? AppColors.gold.withValues(alpha: 0.15)
+                            : Colors.transparent,
                         borderRadius: BorderRadius.circular(10),
                         border: isSelected
-                            ? Border.all(color: AppColors.gold.withValues(alpha: 0.6))
+                            ? Border.all(
+                                color: AppColors.gold.withValues(alpha: 0.6),
+                              )
                             : null,
                       ),
                       child: ListTile(
-                        leading: Icon(item.$1, color: isSelected ? AppColors.gold : AppColors.muted, size: 19),
+                        leading: Icon(
+                          item.$1,
+                          color: isSelected ? AppColors.gold : AppColors.muted,
+                          size: 19,
+                        ),
                         title: Text(
                           item.$2,
                           style: TextStyle(
-                            color: isSelected ? AppColors.gold : AppColors.onNavy,
+                            color: isSelected
+                                ? AppColors.gold
+                                : AppColors.onNavy,
                             fontSize: 12.5,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                            fontWeight: isSelected
+                                ? FontWeight.bold
+                                : FontWeight.w500,
                           ),
                         ),
                         dense: true,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                         onTap: () => onSelect(item.$3),
                       ),
                     );
@@ -759,24 +830,50 @@ class _HomePageState extends State<HomePage> {
                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     child: Text(
                       'ACADEMIC RESOURCES',
-                      style: TextStyle(color: AppColors.muted, fontSize: 9.5, fontWeight: FontWeight.bold, letterSpacing: 0.8),
+                      style: TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.8,
+                      ),
                     ),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.calendar_month_outlined, color: AppColors.muted, size: 19),
-                    title: const Text('Semester Timetable', style: TextStyle(color: AppColors.onNavy, fontSize: 12.5)),
+                    leading: const Icon(
+                      Icons.calendar_month_outlined,
+                      color: AppColors.muted,
+                      size: 19,
+                    ),
+                    title: const Text(
+                      'Semester Timetable',
+                      style: TextStyle(color: AppColors.onNavy, fontSize: 12.5),
+                    ),
                     dense: true,
                     onTap: _showTimetableModal,
                   ),
                   ListTile(
-                    leading: const Icon(Icons.menu_book_outlined, color: AppColors.muted, size: 19),
-                    title: const Text('Senate Regulations', style: TextStyle(color: AppColors.onNavy, fontSize: 12.5)),
+                    leading: const Icon(
+                      Icons.menu_book_outlined,
+                      color: AppColors.muted,
+                      size: 19,
+                    ),
+                    title: const Text(
+                      'Senate Regulations',
+                      style: TextStyle(color: AppColors.onNavy, fontSize: 12.5),
+                    ),
                     dense: true,
                     onTap: () => _showAcademicRegulationsModal(context),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.settings_outlined, color: AppColors.muted, size: 19),
-                    title: const Text('Settings & Security', style: TextStyle(color: AppColors.onNavy, fontSize: 12.5)),
+                    leading: const Icon(
+                      Icons.settings_outlined,
+                      color: AppColors.muted,
+                      size: 19,
+                    ),
+                    title: const Text(
+                      'Settings & Security',
+                      style: TextStyle(color: AppColors.onNavy, fontSize: 12.5),
+                    ),
                     dense: true,
                     onTap: () => _showSettingsModal(context, data),
                   ),
@@ -786,15 +883,27 @@ class _HomePageState extends State<HomePage> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: const BoxDecoration(
-                border: Border(top: BorderSide(color: AppColors.border, width: 0.8)),
+                border: Border(
+                  top: BorderSide(color: AppColors.border, width: 0.8),
+                ),
               ),
               child: ListTile(
-                leading: const Icon(Icons.logout, color: Color(0xFFF87171), size: 19),
+                leading: const Icon(
+                  Icons.logout,
+                  color: Color(0xFFF87171),
+                  size: 19,
+                ),
                 title: const Text(
                   'Sign Out',
-                  style: TextStyle(color: Color(0xFFF87171), fontWeight: FontWeight.bold, fontSize: 12.5),
+                  style: TextStyle(
+                    color: Color(0xFFF87171),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12.5,
+                  ),
                 ),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
                 tileColor: const Color(0xFF13204D),
                 dense: true,
                 onTap: _handleSignOut,
@@ -815,8 +924,10 @@ class _HomePageState extends State<HomePage> {
     final roleTitle = role == DashboardRole.student
         ? 'Student • Level 200 (Year 2)'
         : (role == DashboardRole.teacher
-            ? 'Senior Lecturer • Faculty'
-            : (role == DashboardRole.superAdmin ? 'Super Administrator' : 'Administrator'));
+              ? 'Senior Lecturer • Faculty'
+              : (role == DashboardRole.superAdmin
+                    ? 'Super Administrator'
+                    : 'Administrator'));
 
     final menuItems = role == DashboardRole.student
         ? [
@@ -826,18 +937,18 @@ class _HomePageState extends State<HomePage> {
             (Icons.person_outline, 'Student Profile', 3),
           ]
         : (role == DashboardRole.teacher
-            ? [
-                (Icons.home_outlined, 'Home Dashboard', 0),
-                (Icons.menu_book_outlined, 'My Courses', 1),
-                (Icons.how_to_reg_outlined, 'Attendance Register', 2),
-                (Icons.person_outline, 'Faculty Profile', 3),
-              ]
-            : [
-                (Icons.dashboard_outlined, 'Operations Overview', 0),
-                (Icons.people_alt_outlined, 'Student Directory', 1),
-                (Icons.payments_outlined, 'Fee Ledger (FCFA)', 2),
-                (Icons.calendar_month_outlined, 'Timetable & Venues', 3),
-              ]);
+              ? [
+                  (Icons.home_outlined, 'Home Dashboard', 0),
+                  (Icons.menu_book_outlined, 'My Courses', 1),
+                  (Icons.how_to_reg_outlined, 'Attendance Register', 2),
+                  (Icons.person_outline, 'Faculty Profile', 3),
+                ]
+              : [
+                  (Icons.dashboard_outlined, 'Operations Overview', 0),
+                  (Icons.people_alt_outlined, 'Student Directory', 1),
+                  (Icons.payments_outlined, 'Fee Ledger (FCFA)', 2),
+                  (Icons.calendar_month_outlined, 'Timetable & Venues', 3),
+                ]);
 
     return Drawer(
       backgroundColor: AppColors.navyDeep,
@@ -848,7 +959,9 @@ class _HomePageState extends State<HomePage> {
               padding: const EdgeInsets.all(18),
               decoration: const BoxDecoration(
                 color: Color(0xFF13204D),
-                border: Border(bottom: BorderSide(color: AppColors.border, width: 0.8)),
+                border: Border(
+                  bottom: BorderSide(color: AppColors.border, width: 0.8),
+                ),
               ),
               child: Row(
                 children: [
@@ -863,7 +976,8 @@ class _HomePageState extends State<HomePage> {
                       child: Image.asset(
                         'assets/images/logo.png',
                         fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => const Icon(Icons.school, color: AppColors.gold),
+                        errorBuilder: (context, error, stackTrace) =>
+                            const Icon(Icons.school, color: AppColors.gold),
                       ),
                     ),
                   ),
@@ -884,11 +998,18 @@ class _HomePageState extends State<HomePage> {
                         const SizedBox(height: 2),
                         Text(
                           roleTitle,
-                          style: const TextStyle(color: AppColors.gold, fontSize: 10.5, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            color: AppColors.gold,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         Text(
                           'Matricule: ${data.userId}',
-                          style: const TextStyle(color: AppColors.muted, fontSize: 10),
+                          style: const TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 10,
+                          ),
                         ),
                       ],
                     ),
@@ -906,23 +1027,37 @@ class _HomePageState extends State<HomePage> {
                     return Container(
                       margin: const EdgeInsets.only(bottom: 6),
                       decoration: BoxDecoration(
-                        color: isSelected ? AppColors.gold.withValues(alpha: 0.15) : Colors.transparent,
+                        color: isSelected
+                            ? AppColors.gold.withValues(alpha: 0.15)
+                            : Colors.transparent,
                         borderRadius: BorderRadius.circular(10),
                         border: isSelected
-                            ? Border.all(color: AppColors.gold.withValues(alpha: 0.5))
+                            ? Border.all(
+                                color: AppColors.gold.withValues(alpha: 0.5),
+                              )
                             : null,
                       ),
                       child: ListTile(
-                        leading: Icon(item.$1, color: isSelected ? AppColors.gold : AppColors.muted, size: 20),
+                        leading: Icon(
+                          item.$1,
+                          color: isSelected ? AppColors.gold : AppColors.muted,
+                          size: 20,
+                        ),
                         title: Text(
                           item.$2,
                           style: TextStyle(
-                            color: isSelected ? AppColors.gold : AppColors.onNavy,
+                            color: isSelected
+                                ? AppColors.gold
+                                : AppColors.onNavy,
                             fontSize: 13,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                            fontWeight: isSelected
+                                ? FontWeight.bold
+                                : FontWeight.w500,
                           ),
                         ),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                         dense: true,
                         onTap: () => onSelect(item.$3),
                       ),
@@ -930,8 +1065,15 @@ class _HomePageState extends State<HomePage> {
                   }),
                   const Divider(color: AppColors.border, height: 24),
                   ListTile(
-                    leading: const Icon(Icons.calendar_month_outlined, color: AppColors.muted, size: 20),
-                    title: const Text('Semester Timetable', style: TextStyle(color: AppColors.onNavy, fontSize: 13)),
+                    leading: const Icon(
+                      Icons.calendar_month_outlined,
+                      color: AppColors.muted,
+                      size: 20,
+                    ),
+                    title: const Text(
+                      'Semester Timetable',
+                      style: TextStyle(color: AppColors.onNavy, fontSize: 13),
+                    ),
                     dense: true,
                     onTap: () {
                       Navigator.pop(context);
@@ -939,8 +1081,15 @@ class _HomePageState extends State<HomePage> {
                     },
                   ),
                   ListTile(
-                    leading: const Icon(Icons.menu_book_outlined, color: AppColors.muted, size: 20),
-                    title: const Text('Academic Regulations', style: TextStyle(color: AppColors.onNavy, fontSize: 13)),
+                    leading: const Icon(
+                      Icons.menu_book_outlined,
+                      color: AppColors.muted,
+                      size: 20,
+                    ),
+                    title: const Text(
+                      'Academic Regulations',
+                      style: TextStyle(color: AppColors.onNavy, fontSize: 13),
+                    ),
                     dense: true,
                     onTap: () {
                       Navigator.pop(context);
@@ -948,8 +1097,15 @@ class _HomePageState extends State<HomePage> {
                     },
                   ),
                   ListTile(
-                    leading: const Icon(Icons.settings_outlined, color: AppColors.muted, size: 20),
-                    title: const Text('Settings & Security', style: TextStyle(color: AppColors.onNavy, fontSize: 13)),
+                    leading: const Icon(
+                      Icons.settings_outlined,
+                      color: AppColors.muted,
+                      size: 20,
+                    ),
+                    title: const Text(
+                      'Settings & Security',
+                      style: TextStyle(color: AppColors.onNavy, fontSize: 13),
+                    ),
                     dense: true,
                     onTap: () {
                       Navigator.pop(context);
@@ -962,15 +1118,27 @@ class _HomePageState extends State<HomePage> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: const BoxDecoration(
-                border: Border(top: BorderSide(color: AppColors.border, width: 0.8)),
+                border: Border(
+                  top: BorderSide(color: AppColors.border, width: 0.8),
+                ),
               ),
               child: ListTile(
-                leading: const Icon(Icons.logout, color: Color(0xFFF87171), size: 20),
+                leading: const Icon(
+                  Icons.logout,
+                  color: Color(0xFFF87171),
+                  size: 20,
+                ),
                 title: const Text(
                   'Sign Out',
-                  style: TextStyle(color: Color(0xFFF87171), fontWeight: FontWeight.bold, fontSize: 13),
+                  style: TextStyle(
+                    color: Color(0xFFF87171),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
                 ),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
                 tileColor: const Color(0xFF13204D),
                 dense: true,
                 onTap: _handleSignOut,
@@ -994,80 +1162,121 @@ class _HomePageState extends State<HomePage> {
         color: AppColors.navyDeep,
         border: Border(bottom: BorderSide(color: AppColors.border, width: 0.8)),
       ),
-      child: Row(
-        children: [
-          Text(
-            sectionName,
-            style: const TextStyle(
-              color: AppColors.onNavy,
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.6,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(
-              color: AppColors.gold.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: AppColors.gold.withValues(alpha: 0.4)),
-            ),
-            child: const Text(
-              '2026/2027 • SEMESTER 1 (CURRENT)',
-              style: TextStyle(
-                color: AppColors.gold,
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 0.4,
-              ),
-            ),
-          ),
-          const Spacer(),
-          IconButton(
-            icon: const Icon(Icons.notifications_none_rounded, color: AppColors.onNavy, size: 20),
-            tooltip: 'University Notices',
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Notice: Academic board continuous assessment moderation active.'),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-            },
-          ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: const Color(0xFF13204D),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
-            ),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 12,
-                  backgroundColor: AppColors.gold,
-                  child: Text(
-                    data.displayName.isNotEmpty ? data.displayName[0].toUpperCase() : 'U',
-                    style: const TextStyle(color: AppColors.navyDeep, fontSize: 11, fontWeight: FontWeight.bold),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isCompact = constraints.maxWidth < 700;
+          return Row(
+            children: [
+              Expanded(
+                child: Text(
+                  sectionName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.onNavy,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.6,
                   ),
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  data.displayName,
-                  style: const TextStyle(color: AppColors.onNavy, fontSize: 12, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  '(${data.userId})',
-                  style: const TextStyle(color: AppColors.gold, fontSize: 11),
+              ),
+              if (!isCompact) ...[
+                const SizedBox(width: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.gold.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: AppColors.gold.withValues(alpha: 0.4),
+                    ),
+                  ),
+                  child: const Text(
+                    '2026/2027 • SEMESTER 1 (CURRENT)',
+                    style: TextStyle(
+                      color: AppColors.gold,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 0.4,
+                    ),
+                  ),
                 ),
               ],
-            ),
-          ),
-        ],
+              IconButton(
+                icon: const Icon(
+                  Icons.notifications_none_rounded,
+                  color: AppColors.onNavy,
+                  size: 20,
+                ),
+                tooltip: 'University Notices',
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Notice: Academic board continuous assessment moderation active.',
+                      ),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                },
+              ),
+              if (!isCompact) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF13204D),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: AppColors.border.withValues(alpha: 0.6),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 12,
+                        backgroundColor: AppColors.gold,
+                        child: Text(
+                          data.displayName.isNotEmpty
+                              ? data.displayName[0].toUpperCase()
+                              : 'U',
+                          style: const TextStyle(
+                            color: AppColors.navyDeep,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        data.displayName,
+                        style: const TextStyle(
+                          color: AppColors.onNavy,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        '(${data.userId})',
+                        style: const TextStyle(
+                          color: AppColors.gold,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          );
+        },
       ),
     );
   }
@@ -1084,7 +1293,11 @@ class _HomePageState extends State<HomePage> {
             SizedBox(width: 8),
             Text(
               'Cameroon Academic Regulations',
-              style: TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: AppColors.onNavy,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ],
         ),
@@ -1096,7 +1309,11 @@ class _HomePageState extends State<HomePage> {
               Text(
                 'Liah Academy — Faculty of Engineering & Technology\n'
                 'Harmonized Higher Education Senate Standards (MINESUP, Cameroon)',
-                style: TextStyle(color: AppColors.gold, fontSize: 11, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: AppColors.gold,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               SizedBox(height: 12),
               Text(
@@ -1114,7 +1331,11 @@ class _HomePageState extends State<HomePage> {
                 '3. Tuition & Financial Clearance:\n'
                 '   • Complete fee clearance in FCFA is required before obtaining the Examination Clearance Slip.\n'
                 '   • Bank deposits through UBA Cameroon, Afriland First Bank, or authorized MTN MoMo/Orange Money.',
-                style: TextStyle(color: AppColors.muted, fontSize: 12, height: 1.45),
+                style: TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 12,
+                  height: 1.45,
+                ),
               ),
             ],
           ),
@@ -1268,7 +1489,10 @@ class _HomePageState extends State<HomePage> {
                   const SizedBox(height: 10),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.lock_reset, color: AppColors.onNavy),
+                    leading: const Icon(
+                      Icons.lock_reset,
+                      color: AppColors.onNavy,
+                    ),
                     title: const Text(
                       'Change Password',
                       style: TextStyle(color: AppColors.onNavy, fontSize: 14),
@@ -1277,7 +1501,10 @@ class _HomePageState extends State<HomePage> {
                       'Update your secure account password',
                       style: TextStyle(color: AppColors.muted, fontSize: 11),
                     ),
-                    trailing: const Icon(Icons.chevron_right, color: AppColors.muted),
+                    trailing: const Icon(
+                      Icons.chevron_right,
+                      color: AppColors.muted,
+                    ),
                     onTap: () {
                       _showChangePasswordDialog(ctx);
                     },
@@ -1285,7 +1512,10 @@ class _HomePageState extends State<HomePage> {
                   const Divider(color: AppColors.border, height: 1),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    secondary: const Icon(Icons.security, color: AppColors.onNavy),
+                    secondary: const Icon(
+                      Icons.security,
+                      color: AppColors.onNavy,
+                    ),
                     title: const Text(
                       'Two-Factor Authentication (2FA)',
                       style: TextStyle(color: AppColors.onNavy, fontSize: 14),
@@ -1311,7 +1541,10 @@ class _HomePageState extends State<HomePage> {
                   const Divider(color: AppColors.border, height: 1),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.shield_outlined, color: AppColors.gold),
+                    leading: const Icon(
+                      Icons.shield_outlined,
+                      color: AppColors.gold,
+                    ),
                     title: const Text(
                       'Role-Permission Matrix',
                       style: TextStyle(color: AppColors.onNavy, fontSize: 14),
@@ -1320,13 +1553,17 @@ class _HomePageState extends State<HomePage> {
                       'Institutional access matrix for Super Admin, Admin, Lecturer, and Student',
                       style: TextStyle(color: AppColors.muted, fontSize: 11),
                     ),
-                    trailing: const Icon(Icons.chevron_right, color: AppColors.muted),
+                    trailing: const Icon(
+                      Icons.chevron_right,
+                      color: AppColors.muted,
+                    ),
                     onTap: () {
                       Navigator.pop(ctx);
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => RolePermissionMatrixPage(initialRole: data.role),
+                          builder: (_) =>
+                              RolePermissionMatrixPage(initialRole: data.role),
                         ),
                       );
                     },
@@ -1367,7 +1604,9 @@ class _HomePageState extends State<HomePage> {
                           children: [
                             Expanded(
                               child: ChoiceChip(
-                                label: const Center(child: Text('English (Cameroon)')),
+                                label: const Center(
+                                  child: Text('English (Cameroon)'),
+                                ),
                                 selected: _appLanguage == 'English (Cameroon)',
                                 selectedColor: AppColors.gold,
                                 labelStyle: TextStyle(
@@ -1379,7 +1618,9 @@ class _HomePageState extends State<HomePage> {
                                 ),
                                 onSelected: (sel) {
                                   if (sel) {
-                                    setState(() => _appLanguage = 'English (Cameroon)');
+                                    setState(
+                                      () => _appLanguage = 'English (Cameroon)',
+                                    );
                                     setModalState(() {});
                                   }
                                 },
@@ -1388,7 +1629,9 @@ class _HomePageState extends State<HomePage> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: ChoiceChip(
-                                label: const Center(child: Text('Français (Cameroun)')),
+                                label: const Center(
+                                  child: Text('Français (Cameroun)'),
+                                ),
                                 selected: _appLanguage == 'Français (Cameroun)',
                                 selectedColor: AppColors.gold,
                                 labelStyle: TextStyle(
@@ -1400,7 +1643,10 @@ class _HomePageState extends State<HomePage> {
                                 ),
                                 onSelected: (sel) {
                                   if (sel) {
-                                    setState(() => _appLanguage = 'Français (Cameroun)');
+                                    setState(
+                                      () =>
+                                          _appLanguage = 'Français (Cameroun)',
+                                    );
                                     setModalState(() {});
                                   }
                                 },
@@ -1414,7 +1660,10 @@ class _HomePageState extends State<HomePage> {
                   const SizedBox(height: 10),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    secondary: const Icon(Icons.contrast, color: AppColors.onNavy),
+                    secondary: const Icon(
+                      Icons.contrast,
+                      color: AppColors.onNavy,
+                    ),
                     title: const Text(
                       'HCI High-Contrast Mode',
                       style: TextStyle(color: AppColors.onNavy, fontSize: 14),
@@ -1445,10 +1694,14 @@ class _HomePageState extends State<HomePage> {
                   const SizedBox(height: 10),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Continuous Assessment (CA) & Exam Alerts',
-                        style: TextStyle(color: AppColors.onNavy, fontSize: 13.5)),
-                    subtitle: const Text('Instant alerts when CA or terminal exam marks are published',
-                        style: TextStyle(color: AppColors.muted, fontSize: 11)),
+                    title: const Text(
+                      'Continuous Assessment (CA) & Exam Alerts',
+                      style: TextStyle(color: AppColors.onNavy, fontSize: 13.5),
+                    ),
+                    subtitle: const Text(
+                      'Instant alerts when CA or terminal exam marks are published',
+                      style: TextStyle(color: AppColors.muted, fontSize: 11),
+                    ),
                     activeThumbColor: AppColors.gold,
                     value: _notificationsCaAlerts,
                     onChanged: (val) {
@@ -1458,10 +1711,14 @@ class _HomePageState extends State<HomePage> {
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Bursary & Fee Clearance Alerts',
-                        style: TextStyle(color: AppColors.onNavy, fontSize: 13.5)),
-                    subtitle: const Text('Notifications when bank slips (UBA/Afriland) are verified',
-                        style: TextStyle(color: AppColors.muted, fontSize: 11)),
+                    title: const Text(
+                      'Bursary & Fee Clearance Alerts',
+                      style: TextStyle(color: AppColors.onNavy, fontSize: 13.5),
+                    ),
+                    subtitle: const Text(
+                      'Notifications when bank slips (UBA/Afriland) are verified',
+                      style: TextStyle(color: AppColors.muted, fontSize: 11),
+                    ),
                     activeThumbColor: AppColors.gold,
                     value: _notificationsFeeAlerts,
                     onChanged: (val) {
@@ -1471,10 +1728,14 @@ class _HomePageState extends State<HomePage> {
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Lecture Timetable & Hall Allocations',
-                        style: TextStyle(color: AppColors.onNavy, fontSize: 13.5)),
-                    subtitle: const Text('Updates on schedule changes or lecture hall shifts',
-                        style: TextStyle(color: AppColors.muted, fontSize: 11)),
+                    title: const Text(
+                      'Lecture Timetable & Hall Allocations',
+                      style: TextStyle(color: AppColors.onNavy, fontSize: 13.5),
+                    ),
+                    subtitle: const Text(
+                      'Updates on schedule changes or lecture hall shifts',
+                      style: TextStyle(color: AppColors.muted, fontSize: 11),
+                    ),
                     activeThumbColor: AppColors.gold,
                     value: _notificationsTimetableAlerts,
                     onChanged: (val) {
@@ -1506,36 +1767,16 @@ class _HomePageState extends State<HomePage> {
                         SizedBox(height: 4),
                         Text(
                           'Accreditation: Republic of Cameroon Ministry of Higher Education • Harmonized Senate Framework 2026/2027.',
-                          style: TextStyle(color: AppColors.muted, fontSize: 10, height: 1.4),
+                          style: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 10,
+                            height: 1.4,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 20),
-
-                  // Sign Out
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFFF87171),
-                        side: const BorderSide(color: Color(0xFFF87171)),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      onPressed: () {
-                        Navigator.pop(ctx);
-                        _handleSignOut();
-                      },
-                      icon: const Icon(Icons.logout, size: 18),
-                      label: const Text(
-                        'Sign Out of Account',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                      ),
-                    ),
-                  ),
+                  const SizedBox(height: 4),
                 ],
               ),
             );
@@ -1559,7 +1800,10 @@ class _HomePageState extends State<HomePage> {
           children: [
             Icon(Icons.lock_outline, color: AppColors.gold),
             SizedBox(width: 8),
-            Text('Change Password', style: TextStyle(color: AppColors.onNavy, fontSize: 16)),
+            Text(
+              'Change Password',
+              style: TextStyle(color: AppColors.onNavy, fontSize: 16),
+            ),
           ],
         ),
         content: Column(
@@ -1572,7 +1816,9 @@ class _HomePageState extends State<HomePage> {
               decoration: const InputDecoration(
                 labelText: 'Current Password',
                 labelStyle: TextStyle(color: AppColors.muted, fontSize: 12),
-                enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppColors.border)),
+                enabledBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(color: AppColors.border),
+                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -1583,7 +1829,9 @@ class _HomePageState extends State<HomePage> {
               decoration: const InputDecoration(
                 labelText: 'New Password',
                 labelStyle: TextStyle(color: AppColors.muted, fontSize: 12),
-                enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppColors.border)),
+                enabledBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(color: AppColors.border),
+                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -1594,7 +1842,9 @@ class _HomePageState extends State<HomePage> {
               decoration: const InputDecoration(
                 labelText: 'Confirm New Password',
                 labelStyle: TextStyle(color: AppColors.muted, fontSize: 12),
-                enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppColors.border)),
+                enabledBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(color: AppColors.border),
+                ),
               ),
             ),
           ],
@@ -1602,7 +1852,10 @@ class _HomePageState extends State<HomePage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dlgCtx),
-            child: const Text('Cancel', style: TextStyle(color: AppColors.muted)),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: AppColors.muted),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -1613,7 +1866,9 @@ class _HomePageState extends State<HomePage> {
               Navigator.pop(dlgCtx);
               ScaffoldMessenger.of(parentContext).showSnackBar(
                 const SnackBar(
-                  content: Text('✓ Password successfully updated and encrypted.'),
+                  content: Text(
+                    '✓ Password successfully updated and encrypted.',
+                  ),
                   backgroundColor: AppColors.surfaceRaised,
                 ),
               );
@@ -1717,7 +1972,11 @@ ISSUED DATE:         October 2026
                 children: [
                   const Row(
                     children: [
-                      Icon(Icons.picture_as_pdf, color: AppColors.gold, size: 22),
+                      Icon(
+                        Icons.picture_as_pdf,
+                        color: AppColors.gold,
+                        size: 22,
+                      ),
                       SizedBox(width: 8),
                       Text(
                         'Official Result Slip (MINESUP Standard)',
@@ -1743,7 +2002,9 @@ ISSUED DATE:         October 2026
                     decoration: BoxDecoration(
                       color: const Color(0xFF0C1536),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.gold.withValues(alpha: 0.6)),
+                      border: Border.all(
+                        color: AppColors.gold.withValues(alpha: 0.6),
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1764,7 +2025,10 @@ ISSUED DATE:         October 2026
                               ),
                               const SizedBox(height: 8),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 3,
+                                ),
                                 decoration: BoxDecoration(
                                   color: AppColors.gold.withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(4),
@@ -1793,21 +2057,73 @@ ISSUED DATE:         October 2026
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('STUDENT NAME', style: TextStyle(color: AppColors.muted, fontSize: 9.5)),
-                                Text('Clarisse M. Fong', style: TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold, fontSize: 13)),
+                                Text(
+                                  'STUDENT NAME',
+                                  style: TextStyle(
+                                    color: AppColors.muted,
+                                    fontSize: 9.5,
+                                  ),
+                                ),
+                                Text(
+                                  'Clarisse M. Fong',
+                                  style: TextStyle(
+                                    color: AppColors.onNavy,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                  ),
+                                ),
                                 SizedBox(height: 6),
-                                Text('DEGREE PROGRAM', style: TextStyle(color: AppColors.muted, fontSize: 9.5)),
-                                Text('B.Eng Software Engineering', style: TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold, fontSize: 12)),
+                                Text(
+                                  'DEGREE PROGRAM',
+                                  style: TextStyle(
+                                    color: AppColors.muted,
+                                    fontSize: 9.5,
+                                  ),
+                                ),
+                                Text(
+                                  'B.Eng Software Engineering',
+                                  style: TextStyle(
+                                    color: AppColors.onNavy,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                  ),
+                                ),
                               ],
                             ),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
-                                Text('MATRICULE NO', style: TextStyle(color: AppColors.muted, fontSize: 9.5)),
-                                Text('LIAH-2024-SW0482', style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 13)),
+                                Text(
+                                  'MATRICULE NO',
+                                  style: TextStyle(
+                                    color: AppColors.muted,
+                                    fontSize: 9.5,
+                                  ),
+                                ),
+                                Text(
+                                  'LIAH-2024-SW0482',
+                                  style: TextStyle(
+                                    color: AppColors.gold,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                  ),
+                                ),
                                 SizedBox(height: 6),
-                                Text('ACADEMIC YEAR & SEMESTER', style: TextStyle(color: AppColors.muted, fontSize: 9.5)),
-                                Text('2026/2027 • Level 200 • Sem 2', style: TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold, fontSize: 12)),
+                                Text(
+                                  'ACADEMIC YEAR & SEMESTER',
+                                  style: TextStyle(
+                                    color: AppColors.muted,
+                                    fontSize: 9.5,
+                                  ),
+                                ),
+                                Text(
+                                  '2026/2027 • Level 200 • Sem 2',
+                                  style: TextStyle(
+                                    color: AppColors.onNavy,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                  ),
+                                ),
                               ],
                             ),
                           ],
@@ -1817,13 +2133,55 @@ ISSUED DATE:         October 2026
                         const SizedBox(height: 8),
 
                         // Course Marks Table
-                        const Text('COURSE PERFORMANCE (CA: 30% • EXAM: 70%)',
-                            style: TextStyle(color: AppColors.gold, fontSize: 10.5, fontWeight: FontWeight.bold)),
+                        const Text(
+                          'COURSE PERFORMANCE (CA: 30% • EXAM: 70%)',
+                          style: TextStyle(
+                            color: AppColors.gold,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         const SizedBox(height: 8),
-                        _buildPdfResultRow('SWE201', 'Advanced Data Structures', '4 Cr', '28.5', '62.0', '90.5', 'A', '4.00'),
-                        _buildPdfResultRow('SWE203', 'Object-Oriented Software Design', '3 Cr', '27.0', '59.0', '86.0', 'A', '4.00'),
-                        _buildPdfResultRow('CEF205', 'Digital Logic & Microprocessors', '4 Cr', '24.0', '52.0', '76.0', 'B+', '3.50'),
-                        _buildPdfResultRow('ICT207', 'Computer Networks & Arch.', '3 Cr', '26.0', '55.0', '81.0', 'A', '4.00'),
+                        _buildPdfResultRow(
+                          'SWE201',
+                          'Advanced Data Structures',
+                          '4 Cr',
+                          '28.5',
+                          '62.0',
+                          '90.5',
+                          'A',
+                          '4.00',
+                        ),
+                        _buildPdfResultRow(
+                          'SWE203',
+                          'Object-Oriented Software Design',
+                          '3 Cr',
+                          '27.0',
+                          '59.0',
+                          '86.0',
+                          'A',
+                          '4.00',
+                        ),
+                        _buildPdfResultRow(
+                          'CEF205',
+                          'Digital Logic & Microprocessors',
+                          '4 Cr',
+                          '24.0',
+                          '52.0',
+                          '76.0',
+                          'B+',
+                          '3.50',
+                        ),
+                        _buildPdfResultRow(
+                          'ICT207',
+                          'Computer Networks & Arch.',
+                          '3 Cr',
+                          '26.0',
+                          '55.0',
+                          '81.0',
+                          'A',
+                          '4.00',
+                        ),
 
                         const SizedBox(height: 14),
                         const Divider(color: AppColors.border),
@@ -1842,23 +2200,62 @@ ISSUED DATE:         October 2026
                             children: [
                               Column(
                                 children: [
-                                  Text('SEMESTER GPA', style: TextStyle(color: AppColors.muted, fontSize: 10)),
+                                  Text(
+                                    'SEMESTER GPA',
+                                    style: TextStyle(
+                                      color: AppColors.muted,
+                                      fontSize: 10,
+                                    ),
+                                  ),
                                   SizedBox(height: 2),
-                                  Text('3.82 / 4.00', style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 16)),
+                                  Text(
+                                    '3.82 / 4.00',
+                                    style: TextStyle(
+                                      color: AppColors.gold,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16,
+                                    ),
+                                  ),
                                 ],
                               ),
                               Column(
                                 children: [
-                                  Text('CUMULATIVE CGPA', style: TextStyle(color: AppColors.muted, fontSize: 10)),
+                                  Text(
+                                    'CUMULATIVE CGPA',
+                                    style: TextStyle(
+                                      color: AppColors.muted,
+                                      fontSize: 10,
+                                    ),
+                                  ),
                                   SizedBox(height: 2),
-                                  Text('3.75 / 4.00', style: TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold, fontSize: 16)),
+                                  Text(
+                                    '3.75 / 4.00',
+                                    style: TextStyle(
+                                      color: AppColors.onNavy,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16,
+                                    ),
+                                  ),
                                 ],
                               ),
                               Column(
                                 children: [
-                                  Text('ACADEMIC STANDING', style: TextStyle(color: AppColors.muted, fontSize: 10)),
+                                  Text(
+                                    'ACADEMIC STANDING',
+                                    style: TextStyle(
+                                      color: AppColors.muted,
+                                      fontSize: 10,
+                                    ),
+                                  ),
                                   SizedBox(height: 2),
-                                  Text('1st Class Honours', style: TextStyle(color: Color(0xFF4ADE80), fontWeight: FontWeight.bold, fontSize: 13)),
+                                  Text(
+                                    '1st Class Honours',
+                                    style: TextStyle(
+                                      color: Color(0xFF4ADE80),
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ],
@@ -1876,14 +2273,31 @@ ISSUED DATE:         October 2026
                                 Container(
                                   padding: const EdgeInsets.all(6),
                                   decoration: BoxDecoration(
-                                    border: Border.all(color: AppColors.gold, width: 1.5),
+                                    border: Border.all(
+                                      color: AppColors.gold,
+                                      width: 1.5,
+                                    ),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: const Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Text('SENATE AUTHENTICATION', style: TextStyle(color: AppColors.gold, fontSize: 9, fontWeight: FontWeight.bold)),
-                                      Text('SEAL: MINESUP-CMR-2026-FONG', style: TextStyle(color: AppColors.muted, fontSize: 8)),
+                                      Text(
+                                        'SENATE AUTHENTICATION',
+                                        style: TextStyle(
+                                          color: AppColors.gold,
+                                          fontSize: 9,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      Text(
+                                        'SEAL: MINESUP-CMR-2026-FONG',
+                                        style: TextStyle(
+                                          color: AppColors.muted,
+                                          fontSize: 8,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -1892,11 +2306,37 @@ ISSUED DATE:         October 2026
                             const Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
-                                Text('Prof. E. T. Tamba (Ph.D)', style: TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold, fontSize: 11)),
-                                Text('Dean, Faculty of Engineering', style: TextStyle(color: AppColors.muted, fontSize: 9.5)),
+                                Text(
+                                  'Prof. E. T. Tamba (Ph.D)',
+                                  style: TextStyle(
+                                    color: AppColors.onNavy,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                                Text(
+                                  'Dean, Faculty of Engineering',
+                                  style: TextStyle(
+                                    color: AppColors.muted,
+                                    fontSize: 9.5,
+                                  ),
+                                ),
                                 SizedBox(height: 2),
-                                Text('Dr. Beatrice M. Ngu', style: TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold, fontSize: 11)),
-                                Text('Registrar / Academic Affairs', style: TextStyle(color: AppColors.muted, fontSize: 9.5)),
+                                Text(
+                                  'Dr. Beatrice M. Ngu',
+                                  style: TextStyle(
+                                    color: AppColors.onNavy,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                                Text(
+                                  'Registrar / Academic Affairs',
+                                  style: TextStyle(
+                                    color: AppColors.muted,
+                                    fontSize: 9.5,
+                                  ),
+                                ),
                               ],
                             ),
                           ],
@@ -1917,7 +2357,9 @@ ISSUED DATE:         October 2026
                         backgroundColor: AppColors.gold,
                         foregroundColor: AppColors.navyDeep,
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
                       onPressed: () {
                         _downloadDocumentAsPdf(
@@ -1928,7 +2370,10 @@ ISSUED DATE:         October 2026
                         );
                       },
                       icon: const Icon(Icons.download, size: 18),
-                      label: const Text('Download PDF Document', style: TextStyle(fontWeight: FontWeight.bold)),
+                      label: const Text(
+                        'Download PDF Document',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -1936,8 +2381,13 @@ ISSUED DATE:         October 2026
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.onNavy,
                       side: const BorderSide(color: AppColors.border),
-                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 12,
+                        horizontal: 16,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                     onPressed: () => Navigator.pop(ctx),
                     child: const Text('Close'),
@@ -1951,7 +2401,16 @@ ISSUED DATE:         October 2026
     );
   }
 
-  Widget _buildPdfResultRow(String code, String title, String cr, String ca, String exam, String total, String grade, String gp) {
+  Widget _buildPdfResultRow(
+    String code,
+    String title,
+    String cr,
+    String ca,
+    String exam,
+    String total,
+    String grade,
+    String gp,
+  ) {
     return Container(
       margin: const EdgeInsets.only(bottom: 6),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -1964,18 +2423,39 @@ ISSUED DATE:         October 2026
         children: [
           SizedBox(
             width: 60,
-            child: Text(code, style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 11)),
+            child: Text(
+              code,
+              style: const TextStyle(
+                color: AppColors.gold,
+                fontWeight: FontWeight.bold,
+                fontSize: 11,
+              ),
+            ),
           ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.onNavy, fontSize: 11)),
-                Text('$cr • CA: $ca/30 • Exam: $exam/70', style: const TextStyle(color: AppColors.muted, fontSize: 9.5)),
+                Text(
+                  title,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: AppColors.onNavy, fontSize: 11),
+                ),
+                Text(
+                  '$cr • CA: $ca/30 • Exam: $exam/70',
+                  style: const TextStyle(color: AppColors.muted, fontSize: 9.5),
+                ),
               ],
             ),
           ),
-          Text(total, style: const TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold, fontSize: 12)),
+          Text(
+            total,
+            style: const TextStyle(
+              color: AppColors.onNavy,
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+            ),
+          ),
           const SizedBox(width: 10),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -1984,7 +2464,14 @@ ISSUED DATE:         October 2026
               borderRadius: BorderRadius.circular(4),
               border: Border.all(color: AppColors.gold.withValues(alpha: 0.5)),
             ),
-            child: Text(grade, style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 10.5)),
+            child: Text(
+              grade,
+              style: const TextStyle(
+                color: AppColors.gold,
+                fontWeight: FontWeight.bold,
+                fontSize: 10.5,
+              ),
+            ),
           ),
         ],
       ),
@@ -2044,11 +2531,19 @@ ISSUED: October 2026 • Valid for Academic Term 2026/2027
                 children: [
                   const Row(
                     children: [
-                      Icon(Icons.calendar_month, color: AppColors.gold, size: 22),
+                      Icon(
+                        Icons.calendar_month,
+                        color: AppColors.gold,
+                        size: 22,
+                      ),
                       SizedBox(width: 8),
                       Text(
                         'Master Lecture Timetable (Official PDF)',
-                        style: TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: AppColors.onNavy,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),
@@ -2075,7 +2570,11 @@ ISSUED: October 2026 • Valid for Academic Term 2026/2027
                           child: Text(
                             'LIAH ACADEMY • LEVEL 200 (YEAR 2) TIMETABLE\nFaculty of Engineering & Computing • Semester 2',
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 13),
+                            style: TextStyle(
+                              color: AppColors.gold,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 14),
@@ -2083,22 +2582,62 @@ ISSUED: October 2026 • Valid for Academic Term 2026/2027
                         const SizedBox(height: 8),
 
                         _buildTimetableDayBlock('Monday', [
-                          ('SWE201: Advanced Data Structures', '10:00 - 12:00', 'Hall B-104', 'Dr. Raymond Vance'),
-                          ('SWE203: Object-Oriented Software Design', '14:00 - 16:00', 'Software Lab 3', 'Dr. Raymond Vance'),
+                          (
+                            'SWE201: Advanced Data Structures',
+                            '10:00 - 12:00',
+                            'Hall B-104',
+                            'Dr. Raymond Vance',
+                          ),
+                          (
+                            'SWE203: Object-Oriented Software Design',
+                            '14:00 - 16:00',
+                            'Software Lab 3',
+                            'Dr. Raymond Vance',
+                          ),
                         ]),
                         _buildTimetableDayBlock('Tuesday', [
-                          ('ICT207: Computer Networks & Telecom', '08:00 - 10:00', 'Hall A-102', 'Prof. Samuel E. Mbella'),
-                          ('MAT205: Linear Algebra & Matrices', '11:00 - 13:00', 'Amphi 1', 'Dr. Paul F. Tiku'),
+                          (
+                            'ICT207: Computer Networks & Telecom',
+                            '08:00 - 10:00',
+                            'Hall A-102',
+                            'Prof. Samuel E. Mbella',
+                          ),
+                          (
+                            'MAT205: Linear Algebra & Matrices',
+                            '11:00 - 13:00',
+                            'Amphi 1',
+                            'Dr. Paul F. Tiku',
+                          ),
                         ]),
                         _buildTimetableDayBlock('Wednesday', [
-                          ('CEF205: Digital Logic & Microprocessors', '08:00 - 10:00', 'Hall A-201', 'Dr. Beatrice M. Ngu'),
-                          ('SWE201: Practical Lab Session', '14:00 - 17:00', 'Software Lab 2', 'Engr. K. Fong'),
+                          (
+                            'CEF205: Digital Logic & Microprocessors',
+                            '08:00 - 10:00',
+                            'Hall A-201',
+                            'Dr. Beatrice M. Ngu',
+                          ),
+                          (
+                            'SWE201: Practical Lab Session',
+                            '14:00 - 17:00',
+                            'Software Lab 2',
+                            'Engr. K. Fong',
+                          ),
                         ]),
                         _buildTimetableDayBlock('Thursday', [
-                          ('SWE207: Software Testing & QA', '10:00 - 12:00', 'Lab 1', 'Dr. Raymond Vance'),
+                          (
+                            'SWE207: Software Testing & QA',
+                            '10:00 - 12:00',
+                            'Lab 1',
+                            'Dr. Raymond Vance',
+                          ),
                         ]),
                         _buildTimetableDayBlock('Friday', [
-                          ('GES201: Bilingual Professional English/French', '14:00 - 16:00', 'Room 108', 'Mme. A. Ngozi'),
+                          (
+                            'GES201: Bilingual Professional English/French',
+                            '14:00 - 16:00',
+                            'Room 108',
+                            'Mme. A. Ngozi',
+                          ),
                         ]),
                       ],
                     ),
@@ -2114,7 +2653,9 @@ ISSUED: October 2026 • Valid for Academic Term 2026/2027
                         backgroundColor: AppColors.gold,
                         foregroundColor: AppColors.navyDeep,
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
                       onPressed: () {
                         _downloadDocumentAsPdf(
@@ -2125,7 +2666,10 @@ ISSUED: October 2026 • Valid for Academic Term 2026/2027
                         );
                       },
                       icon: const Icon(Icons.download, size: 18),
-                      label: const Text('Download Timetable (PDF)', style: TextStyle(fontWeight: FontWeight.bold)),
+                      label: const Text(
+                        'Download Timetable (PDF)',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -2133,8 +2677,13 @@ ISSUED: October 2026 • Valid for Academic Term 2026/2027
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.onNavy,
                       side: const BorderSide(color: AppColors.border),
-                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 12,
+                        horizontal: 16,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                     onPressed: () => Navigator.pop(ctx),
                     child: const Text('Close'),
@@ -2148,45 +2697,82 @@ ISSUED: October 2026 • Valid for Academic Term 2026/2027
     );
   }
 
-  Widget _buildTimetableDayBlock(String day, List<(String, String, String, String)> slots) {
+  Widget _buildTimetableDayBlock(
+    String day,
+    List<(String, String, String, String)> slots,
+  ) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(day.toUpperCase(), style: const TextStyle(color: AppColors.gold, fontSize: 11, fontWeight: FontWeight.bold)),
+          Text(
+            day.toUpperCase(),
+            style: const TextStyle(
+              color: AppColors.gold,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           const SizedBox(height: 4),
-          ...slots.map((s) => Container(
-            margin: const EdgeInsets.only(bottom: 6),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            decoration: BoxDecoration(
-              color: const Color(0xFF13204D),
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: AppColors.navyDeep,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(s.$2, style: const TextStyle(color: AppColors.gold, fontSize: 10, fontWeight: FontWeight.bold)),
+          ...slots.map(
+            (s) => Container(
+              margin: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: const Color(0xFF13204D),
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(
+                  color: AppColors.border.withValues(alpha: 0.5),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(s.$1, style: const TextStyle(color: AppColors.onNavy, fontSize: 11.5, fontWeight: FontWeight.w600)),
-                      Text('${s.$3} • ${s.$4}', style: const TextStyle(color: AppColors.muted, fontSize: 10)),
-                    ],
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.navyDeep,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      s.$2,
+                      style: const TextStyle(
+                        color: AppColors.gold,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          s.$1,
+                          style: const TextStyle(
+                            color: AppColors.onNavy,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          '${s.$3} • ${s.$4}',
+                          style: const TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-          )),
+          ),
         ],
       ),
     );
@@ -2250,7 +2836,11 @@ DATE OF ISSUANCE:           October 2026
                       SizedBox(width: 8),
                       Text(
                         'Bursary Clearance Receipt (Official PDF)',
-                        style: TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: AppColors.onNavy,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),
@@ -2277,7 +2867,11 @@ DATE OF ISSUANCE:           October 2026
                           child: Text(
                             'LIAH ACADEMY • BURSARY AUDIT DESK\nOFFICIAL TUITION PAYMENT RECEIPT & CLEARANCE',
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 13),
+                            style: TextStyle(
+                              color: AppColors.gold,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -2287,8 +2881,22 @@ DATE OF ISSUANCE:           October 2026
                         const Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('STUDENT: Clarisse M. Fong', style: TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold, fontSize: 12)),
-                            Text('MAT: LIAH-2024-SW0482', style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 12)),
+                            Text(
+                              'STUDENT: Clarisse M. Fong',
+                              style: TextStyle(
+                                color: AppColors.onNavy,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
+                            ),
+                            Text(
+                              'MAT: LIAH-2024-SW0482',
+                              style: TextStyle(
+                                color: AppColors.gold,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 12),
@@ -2306,23 +2914,62 @@ DATE OF ISSUANCE:           October 2026
                             children: [
                               Column(
                                 children: [
-                                  Text('TOTAL INVOICED', style: TextStyle(color: AppColors.muted, fontSize: 10)),
+                                  Text(
+                                    'TOTAL INVOICED',
+                                    style: TextStyle(
+                                      color: AppColors.muted,
+                                      fontSize: 10,
+                                    ),
+                                  ),
                                   SizedBox(height: 2),
-                                  Text('650,000 FCFA', style: TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold, fontSize: 14)),
+                                  Text(
+                                    '650,000 FCFA',
+                                    style: TextStyle(
+                                      color: AppColors.onNavy,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                    ),
+                                  ),
                                 ],
                               ),
                               Column(
                                 children: [
-                                  Text('TOTAL SETTLED', style: TextStyle(color: AppColors.muted, fontSize: 10)),
+                                  Text(
+                                    'TOTAL SETTLED',
+                                    style: TextStyle(
+                                      color: AppColors.muted,
+                                      fontSize: 10,
+                                    ),
+                                  ),
                                   SizedBox(height: 2),
-                                  Text('450,000 FCFA', style: TextStyle(color: Color(0xFF4ADE80), fontWeight: FontWeight.bold, fontSize: 14)),
+                                  Text(
+                                    '450,000 FCFA',
+                                    style: TextStyle(
+                                      color: Color(0xFF4ADE80),
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                    ),
+                                  ),
                                 ],
                               ),
                               Column(
                                 children: [
-                                  Text('BALANCE', style: TextStyle(color: AppColors.muted, fontSize: 10)),
+                                  Text(
+                                    'BALANCE',
+                                    style: TextStyle(
+                                      color: AppColors.muted,
+                                      fontSize: 10,
+                                    ),
+                                  ),
                                   SizedBox(height: 2),
-                                  Text('200,000 FCFA', style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 14)),
+                                  Text(
+                                    '200,000 FCFA',
+                                    style: TextStyle(
+                                      color: AppColors.gold,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ],
@@ -2330,10 +2977,27 @@ DATE OF ISSUANCE:           October 2026
                         ),
 
                         const SizedBox(height: 14),
-                        const Text('VALIDATED BANK DEPOSITS', style: TextStyle(color: AppColors.gold, fontSize: 10.5, fontWeight: FontWeight.bold)),
+                        const Text(
+                          'VALIDATED BANK DEPOSITS',
+                          style: TextStyle(
+                            color: AppColors.gold,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         const SizedBox(height: 6),
-                        _buildFeeDepositItem('UBA Cameroon Deposit', '250,000 FCFA', 'Slip: UBA-CM-2026-99452 • Oct 16, 2026', 'Verified'),
-                        _buildFeeDepositItem('Afriland First Bank Wire', '200,000 FCFA', 'Slip: AFB-DLA-44109 • Oct 18, 2026', 'Verified'),
+                        _buildFeeDepositItem(
+                          'UBA Cameroon Deposit',
+                          '250,000 FCFA',
+                          'Slip: UBA-CM-2026-99452 • Oct 16, 2026',
+                          'Verified',
+                        ),
+                        _buildFeeDepositItem(
+                          'Afriland First Bank Wire',
+                          '200,000 FCFA',
+                          'Slip: AFB-DLA-44109 • Oct 18, 2026',
+                          'Verified',
+                        ),
 
                         const SizedBox(height: 12),
                         Container(
@@ -2341,16 +3005,29 @@ DATE OF ISSUANCE:           October 2026
                           decoration: BoxDecoration(
                             color: const Color(0xFF152A20),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0xFF4ADE80).withValues(alpha: 0.5)),
+                            border: Border.all(
+                              color: const Color(
+                                0xFF4ADE80,
+                              ).withValues(alpha: 0.5),
+                            ),
                           ),
                           child: const Row(
                             children: [
-                              Icon(Icons.check_circle, color: Color(0xFF4ADE80), size: 18),
+                              Icon(
+                                Icons.check_circle,
+                                color: Color(0xFF4ADE80),
+                                size: 18,
+                              ),
                               SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                   'EXAMINATION ELIGIBILITY: APPROVED\nStudent has exceeded the institutional 60% minimum fee threshold for Terminal Examination clearance.',
-                                  style: TextStyle(color: Color(0xFF4ADE80), fontSize: 10.5, fontWeight: FontWeight.w600, height: 1.3),
+                                  style: TextStyle(
+                                    color: Color(0xFF4ADE80),
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w600,
+                                    height: 1.3,
+                                  ),
                                 ),
                               ),
                             ],
@@ -2361,8 +3038,21 @@ DATE OF ISSUANCE:           October 2026
                         const Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('BURSAR SEAL: BA01-FE22-BA', style: TextStyle(color: AppColors.gold, fontSize: 10, fontWeight: FontWeight.bold)),
-                            Text('Dr. Beatrice M. Ngu • Bursary Desk', style: TextStyle(color: AppColors.muted, fontSize: 10)),
+                            Text(
+                              'BURSAR SEAL: BA01-FE22-BA',
+                              style: TextStyle(
+                                color: AppColors.gold,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              'Dr. Beatrice M. Ngu • Bursary Desk',
+                              style: TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 10,
+                              ),
+                            ),
                           ],
                         ),
                       ],
@@ -2379,7 +3069,9 @@ DATE OF ISSUANCE:           October 2026
                         backgroundColor: AppColors.gold,
                         foregroundColor: AppColors.navyDeep,
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
                       onPressed: () {
                         _downloadDocumentAsPdf(
@@ -2390,7 +3082,10 @@ DATE OF ISSUANCE:           October 2026
                         );
                       },
                       icon: const Icon(Icons.download, size: 18),
-                      label: const Text('Download Official Receipt (PDF)', style: TextStyle(fontWeight: FontWeight.bold)),
+                      label: const Text(
+                        'Download Official Receipt (PDF)',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -2398,8 +3093,13 @@ DATE OF ISSUANCE:           October 2026
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.onNavy,
                       side: const BorderSide(color: AppColors.border),
-                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 12,
+                        horizontal: 16,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                     onPressed: () => Navigator.pop(ctx),
                     child: const Text('Close'),
@@ -2413,7 +3113,12 @@ DATE OF ISSUANCE:           October 2026
     );
   }
 
-  Widget _buildFeeDepositItem(String title, String amount, String sub, String status) {
+  Widget _buildFeeDepositItem(
+    String title,
+    String amount,
+    String sub,
+    String status,
+  ) {
     return Container(
       margin: const EdgeInsets.only(bottom: 6),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -2428,15 +3133,39 @@ DATE OF ISSUANCE:           October 2026
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(color: AppColors.onNavy, fontSize: 11, fontWeight: FontWeight.bold)),
-              Text(sub, style: const TextStyle(color: AppColors.muted, fontSize: 9.5)),
+              Text(
+                title,
+                style: const TextStyle(
+                  color: AppColors.onNavy,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                sub,
+                style: const TextStyle(color: AppColors.muted, fontSize: 9.5),
+              ),
             ],
           ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(amount, style: const TextStyle(color: AppColors.gold, fontSize: 11.5, fontWeight: FontWeight.bold)),
-              Text(status, style: const TextStyle(color: Color(0xFF4ADE80), fontSize: 9.5, fontWeight: FontWeight.bold)),
+              Text(
+                amount,
+                style: const TextStyle(
+                  color: AppColors.gold,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                status,
+                style: const TextStyle(
+                  color: Color(0xFF4ADE80),
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ],
           ),
         ],
@@ -2445,7 +3174,10 @@ DATE OF ISSUANCE:           October 2026
   }
 
   // 4. Form 74 Course Registration PDF Modal
-  void _showCourseRegistrationPdfModal(BuildContext context, DashboardData data) {
+  void _showCourseRegistrationPdfModal(
+    BuildContext context,
+    DashboardData data,
+  ) {
     const regText = '''
 ================================================================================
 LIAH ACADEMY • REPUBLIC OF CAMEROON
@@ -2492,12 +3224,26 @@ REGISTRAR APPROVAL:    MINESUP-REG-74-VALIDATED
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.assignment_turned_in, color: AppColors.gold, size: 22),
+                    Icon(
+                      Icons.assignment_turned_in,
+                      color: AppColors.gold,
+                      size: 22,
+                    ),
                     SizedBox(width: 8),
-                    Text('Form 74 Course Registration Slip', style: TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold)),
+                    Text(
+                      'Form 74 Course Registration Slip',
+                      style: TextStyle(
+                        color: AppColors.onNavy,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ],
                 ),
-                IconButton(icon: const Icon(Icons.close, color: AppColors.muted), onPressed: () => Navigator.pop(ctx)),
+                IconButton(
+                  icon: const Icon(Icons.close, color: AppColors.muted),
+                  onPressed: () => Navigator.pop(ctx),
+                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -2512,7 +3258,12 @@ REGISTRAR APPROVAL:    MINESUP-REG-74-VALIDATED
                   ),
                   child: const Text(
                     regText,
-                    style: TextStyle(color: AppColors.muted, fontFamily: 'monospace', fontSize: 11, height: 1.4),
+                    style: TextStyle(
+                      color: AppColors.muted,
+                      fontFamily: 'monospace',
+                      fontSize: 11,
+                      height: 1.4,
+                    ),
                   ),
                 ),
               ),
@@ -2523,7 +3274,9 @@ REGISTRAR APPROVAL:    MINESUP-REG-74-VALIDATED
                 backgroundColor: AppColors.gold,
                 foregroundColor: AppColors.navyDeep,
                 minimumSize: const Size(double.infinity, 44),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               onPressed: () {
                 _downloadDocumentAsPdf(
@@ -2534,7 +3287,10 @@ REGISTRAR APPROVAL:    MINESUP-REG-74-VALIDATED
                 );
               },
               icon: const Icon(Icons.download, size: 18),
-              label: const Text('Download Form 74 (PDF)', style: TextStyle(fontWeight: FontWeight.bold)),
+              label: const Text(
+                'Download Form 74 (PDF)',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         ),
@@ -2589,10 +3345,20 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   children: [
                     Icon(Icons.assessment, color: AppColors.gold, size: 22),
                     SizedBox(width: 8),
-                    Text('Senate Grade Broadsheet (SWE201)', style: TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold)),
+                    Text(
+                      'Senate Grade Broadsheet (SWE201)',
+                      style: TextStyle(
+                        color: AppColors.onNavy,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ],
                 ),
-                IconButton(icon: const Icon(Icons.close, color: AppColors.muted), onPressed: () => Navigator.pop(ctx)),
+                IconButton(
+                  icon: const Icon(Icons.close, color: AppColors.muted),
+                  onPressed: () => Navigator.pop(ctx),
+                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -2607,7 +3373,12 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   ),
                   child: const Text(
                     broadsheetText,
-                    style: TextStyle(color: AppColors.muted, fontFamily: 'monospace', fontSize: 11, height: 1.4),
+                    style: TextStyle(
+                      color: AppColors.muted,
+                      fontFamily: 'monospace',
+                      fontSize: 11,
+                      height: 1.4,
+                    ),
                   ),
                 ),
               ),
@@ -2618,7 +3389,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 backgroundColor: AppColors.gold,
                 foregroundColor: AppColors.navyDeep,
                 minimumSize: const Size(double.infinity, 44),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               onPressed: () {
                 _downloadDocumentAsPdf(
@@ -2629,7 +3402,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 );
               },
               icon: const Icon(Icons.download, size: 18),
-              label: const Text('Download Broadsheet (PDF)', style: TextStyle(fontWeight: FontWeight.bold)),
+              label: const Text(
+                'Download Broadsheet (PDF)',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         ),
@@ -2719,7 +3495,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.circle, color: AppColors.gold, size: 6),
+                              Icon(
+                                Icons.circle,
+                                color: AppColors.gold,
+                                size: 6,
+                              ),
                               SizedBox(width: 4),
                               Text(
                                 '2026/2027 S1',
@@ -2745,14 +3525,20 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.successBackground.withValues(alpha: 0.15),
+                            color: AppColors.successBackground.withValues(
+                              alpha: 0.15,
+                            ),
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(color: Colors.green.shade600),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.check, size: 11, color: Colors.green.shade400),
+                              Icon(
+                                Icons.check,
+                                size: 11,
+                                color: Colors.green.shade400,
+                              ),
                               const SizedBox(width: 4),
                               Text(
                                 'REGISTRATION: OPEN',
@@ -2778,7 +3564,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.warning_amber_rounded, size: 11, color: AppColors.gold),
+                              Icon(
+                                Icons.warning_amber_rounded,
+                                size: 11,
+                                color: AppColors.gold,
+                              ),
                               SizedBox(width: 4),
                               Text(
                                 'FEES: 75% SETTLED',
@@ -2812,11 +3602,12 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                       child: Image.asset(
                         'assets/images/logo.png',
                         fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => const Icon(
-                          Icons.person,
-                          color: AppColors.gold,
-                          size: 32,
-                        ),
+                        errorBuilder: (context, error, stackTrace) =>
+                            const Icon(
+                              Icons.person,
+                              color: AppColors.gold,
+                              size: 32,
+                            ),
                       ),
                     ),
                   ),
@@ -2844,8 +3635,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
         const SizedBox(height: 18),
 
         // Academic Standing Card
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 10,
+          runSpacing: 8,
           children: [
             const Row(
               children: [
@@ -2910,7 +3703,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                         children: [
                           TextSpan(
                             text: ' / 4.00',
-                            style: TextStyle(color: AppColors.muted, fontSize: 11),
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 11,
+                            ),
                           ),
                         ],
                       ),
@@ -2951,7 +3747,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                         children: [
                           TextSpan(
                             text: '/21',
-                            style: TextStyle(color: AppColors.muted, fontSize: 11),
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 11,
+                            ),
                           ),
                         ],
                       ),
@@ -2982,7 +3781,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                           style: TextStyle(color: AppColors.muted, fontSize: 9),
                         ),
                         SizedBox(width: 4),
-                        Icon(Icons.article_outlined, color: AppColors.muted, size: 11),
+                        Icon(
+                          Icons.article_outlined,
+                          color: AppColors.muted,
+                          size: 11,
+                        ),
                       ],
                     ),
                     const SizedBox(height: 2),
@@ -3008,8 +3811,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
         const SizedBox(height: 18),
 
         // Quick Access
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 10,
+          runSpacing: 8,
           children: const [
             Text(
               'Quick Access',
@@ -3092,7 +3897,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.surfaceRaised,
                     borderRadius: BorderRadius.circular(10),
@@ -3162,7 +3970,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     style: TextStyle(color: AppColors.onNavy, fontSize: 11),
                   ),
                   SizedBox(width: 14),
-                  Icon(Icons.location_on_outlined, color: AppColors.gold, size: 13),
+                  Icon(
+                    Icons.location_on_outlined,
+                    color: AppColors.gold,
+                    size: 13,
+                  ),
                   SizedBox(width: 4),
                   Text(
                     'Hall B-104',
@@ -3194,7 +4006,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   GestureDetector(
                     onTap: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Downloading course materials...')),
+                        const SnackBar(
+                          content: Text('Downloading course materials...'),
+                        ),
                       );
                     },
                     child: const Row(
@@ -3204,7 +4018,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                           style: TextStyle(color: AppColors.gold, fontSize: 11),
                         ),
                         SizedBox(width: 3),
-                        Icon(Icons.arrow_forward, color: AppColors.gold, size: 12),
+                        Icon(
+                          Icons.arrow_forward,
+                          color: AppColors.gold,
+                          size: 12,
+                        ),
                       ],
                     ),
                   ),
@@ -3265,7 +4083,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     style: TextStyle(color: AppColors.onNavy, fontSize: 11),
                   ),
                   SizedBox(width: 14),
-                  Icon(Icons.business_outlined, color: AppColors.gold, size: 13),
+                  Icon(
+                    Icons.business_outlined,
+                    color: AppColors.gold,
+                    size: 13,
+                  ),
                   SizedBox(width: 4),
                   Text(
                     'Lab 3 (Engineering Block)',
@@ -3383,14 +4205,21 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
               ),
               const SizedBox(height: 12),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.navyDeep,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.picture_as_pdf, color: Colors.redAccent, size: 20),
+                    const Icon(
+                      Icons.picture_as_pdf,
+                      color: Colors.redAccent,
+                      size: 20,
+                    ),
                     const SizedBox(width: 8),
                     const Expanded(
                       child: Column(
@@ -3406,16 +4235,27 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                           ),
                           Text(
                             '1.4 MB • Official Document',
-                            style: TextStyle(color: AppColors.muted, fontSize: 9),
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 9,
+                            ),
                           ),
                         ],
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.download, color: AppColors.gold, size: 18),
+                      icon: const Icon(
+                        Icons.download,
+                        color: AppColors.gold,
+                        size: 18,
+                      ),
                       onPressed: () {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Downloading CA_Schedule_S1_2026.pdf...')),
+                          const SnackBar(
+                            content: Text(
+                              'Downloading CA_Schedule_S1_2026.pdf...',
+                            ),
+                          ),
                         );
                       },
                     ),
@@ -3443,7 +4283,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   color: AppColors.navyDeep,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.military_tech, color: AppColors.gold, size: 20),
+                child: const Icon(
+                  Icons.military_tech,
+                  color: AppColors.gold,
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 12),
               const Expanded(
@@ -3515,7 +4359,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                         child: Text(
                           title,
                           style: TextStyle(
-                            color: isHighlight ? AppColors.navyDeep : AppColors.onNavy,
+                            color: isHighlight
+                                ? AppColors.navyDeep
+                                : AppColors.onNavy,
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
                           ),
@@ -3559,11 +4405,7 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
               ),
             ),
             if (hasArrow)
-              const Icon(
-                Icons.chevron_right,
-                color: AppColors.muted,
-                size: 16,
-              ),
+              const Icon(Icons.chevron_right, color: AppColors.muted, size: 16),
           ],
         ),
       ),
@@ -3753,7 +4595,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.successBackground.withValues(alpha: 0.15),
+                            color: AppColors.successBackground.withValues(
+                              alpha: 0.15,
+                            ),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: Colors.green.shade600),
                           ),
@@ -3805,7 +4649,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                       child: LinearProgressIndicator(
                         value: totalSelectedCredits / 21,
                         backgroundColor: AppColors.navyDeep,
-                        valueColor: const AlwaysStoppedAnimation(AppColors.gold),
+                        valueColor: const AlwaysStoppedAnimation(
+                          AppColors.gold,
+                        ),
                         minHeight: 6,
                       ),
                     ),
@@ -3815,7 +4661,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                       children: [
                         const Text(
                           'Min: 12 Units (Full-time)',
-                          style: TextStyle(color: AppColors.muted, fontSize: 10),
+                          style: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 10,
+                          ),
                         ),
                         Text(
                           '${21 - totalSelectedCredits} units available',
@@ -3837,7 +4686,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 style: const TextStyle(color: AppColors.onNavy, fontSize: 13),
                 decoration: InputDecoration(
                   hintText: 'Search course code or title...',
-                  hintStyle: const TextStyle(color: AppColors.muted, fontSize: 13),
+                  hintStyle: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 13,
+                  ),
                   prefixIcon: const Icon(
                     Icons.search,
                     color: AppColors.muted,
@@ -3878,7 +4730,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
           padding: const EdgeInsets.all(16),
           decoration: const BoxDecoration(
             color: AppColors.navyDeep,
-            border: Border(top: BorderSide(color: AppColors.border, width: 0.8)),
+            border: Border(
+              top: BorderSide(color: AppColors.border, width: 0.8),
+            ),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -3961,11 +4815,17 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     foregroundColor: AppColors.gold,
                     side: const BorderSide(color: AppColors.gold),
                     padding: const EdgeInsets.symmetric(vertical: 10),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
-                  onPressed: () => _showCourseRegistrationPdfModal(context, data),
+                  onPressed: () =>
+                      _showCourseRegistrationPdfModal(context, data),
                   icon: const Icon(Icons.picture_as_pdf, size: 16),
-                  label: const Text('Download Course Registration Slip (Form 74 PDF)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                  label: const Text(
+                    'Download Course Registration Slip (Form 74 PDF)',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                  ),
                 ),
               ),
               const SizedBox(height: 4),
@@ -4022,8 +4882,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 8,
+            runSpacing: 4,
             children: [
               Text(
                 '${c.code} • ${c.credits} Credit Units',
@@ -4062,7 +4924,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
           const SizedBox(height: 4),
           Row(
             children: [
-              const Icon(Icons.person_outline, color: AppColors.muted, size: 13),
+              const Icon(
+                Icons.person_outline,
+                color: AppColors.muted,
+                size: 13,
+              ),
               const SizedBox(width: 4),
               Text(
                 c.instructor,
@@ -4071,8 +4937,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
             ],
           ),
           const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 8,
+            runSpacing: 4,
             children: [
               if (c.isLocked)
                 Container(
@@ -4087,7 +4955,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.error_outline, size: 11, color: Colors.red.shade300),
+                      Icon(
+                        Icons.error_outline,
+                        size: 11,
+                        color: Colors.red.shade300,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         c.lockReason ?? 'Prerequisite missing',
@@ -4104,16 +4976,17 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 Row(
                   children: [
                     Icon(
-                      c.prereq.contains('None')
-                          ? Icons.check
-                          : Icons.alt_route,
+                      c.prereq.contains('None') ? Icons.check : Icons.alt_route,
                       color: AppColors.muted,
                       size: 13,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       c.prereq,
-                      style: const TextStyle(color: AppColors.muted, fontSize: 11),
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 11,
+                      ),
                     ),
                   ],
                 ),
@@ -4129,7 +5002,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   ),
                   child: const Row(
                     children: [
-                      Icon(Icons.lock_outline, color: AppColors.muted, size: 14),
+                      Icon(
+                        Icons.lock_outline,
+                        color: AppColors.muted,
+                        size: 14,
+                      ),
                       SizedBox(width: 4),
                       Text(
                         'Locked',
@@ -4143,7 +5020,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.gold,
                     foregroundColor: AppColors.navyDeep,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -4164,7 +5044,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     foregroundColor: AppColors.onNavy,
                     backgroundColor: AppColors.navyDeep,
                     side: const BorderSide(color: AppColors.border),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -4337,7 +5220,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.error_outline, size: 11, color: Colors.red.shade300),
+                        Icon(
+                          Icons.error_outline,
+                          size: 11,
+                          color: Colors.red.shade300,
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           'Action Required',
@@ -4416,7 +5303,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                         children: [
                           Text(
                             'TOTAL INVOICED',
-                            style: TextStyle(color: AppColors.muted, fontSize: 8),
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 8,
+                            ),
                           ),
                           SizedBox(height: 2),
                           Text(
@@ -4444,7 +5334,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                         children: [
                           const Text(
                             'TOTAL PAID',
-                            style: TextStyle(color: AppColors.muted, fontSize: 8),
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 8,
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Row(
@@ -4473,7 +5366,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
               ),
               const SizedBox(height: 10),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.navyDeep,
                   borderRadius: BorderRadius.circular(8),
@@ -4483,11 +5379,18 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.shield_outlined, color: AppColors.gold, size: 14),
+                        Icon(
+                          Icons.shield_outlined,
+                          color: AppColors.gold,
+                          size: 14,
+                        ),
                         SizedBox(width: 6),
                         Text(
                           'Platform Charge: 25,000 FCFA',
-                          style: TextStyle(color: AppColors.muted, fontSize: 11),
+                          style: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 11,
+                          ),
                         ),
                       ],
                     ),
@@ -4666,7 +5569,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
             ),
             Row(
               children: [
-                Text('Filter', style: TextStyle(color: AppColors.muted, fontSize: 11)),
+                Text(
+                  'Filter',
+                  style: TextStyle(color: AppColors.muted, fontSize: 11),
+                ),
                 SizedBox(width: 4),
                 Icon(Icons.filter_list, color: AppColors.gold, size: 14),
               ],
@@ -4756,7 +5662,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     Text(
                       'MILESTONE $number • ${isPaid ? "CLEARANCE UNLOCKED" : "ACTION REQUIRED"}',
                       style: TextStyle(
-                        color: isActionRequired ? AppColors.gold : AppColors.muted,
+                        color: isActionRequired
+                            ? AppColors.gold
+                            : AppColors.muted,
                         fontSize: 9,
                         fontWeight: FontWeight.bold,
                       ),
@@ -4773,7 +5681,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     const SizedBox(height: 2),
                     Text(
                       dueDate,
-                      style: const TextStyle(color: AppColors.muted, fontSize: 10),
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 10,
+                      ),
                     ),
                   ],
                 ),
@@ -4791,7 +5702,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   ),
                   const SizedBox(height: 4),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: isPaid
                           ? AppColors.successBackground.withValues(alpha: 0.2)
@@ -4822,12 +5736,19 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
               ),
               child: Row(
                 children: [
-                  Icon(Icons.warning_amber_rounded, size: 12, color: Colors.red.shade300),
+                  Icon(
+                    Icons.warning_amber_rounded,
+                    size: 12,
+                    color: Colors.red.shade300,
+                  ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       alertText,
-                      style: TextStyle(color: Colors.red.shade200, fontSize: 10),
+                      style: TextStyle(
+                        color: Colors.red.shade200,
+                        fontSize: 10,
+                      ),
                     ),
                   ),
                 ],
@@ -4941,7 +5862,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     ),
                     Text(
                       dateDesc,
-                      style: const TextStyle(color: AppColors.muted, fontSize: 10),
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 10,
+                      ),
                     ),
                   ],
                 ),
@@ -4959,7 +5883,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   ),
                   const SizedBox(height: 2),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: statusColor.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(4),
@@ -4999,7 +5926,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     const SizedBox(width: 4),
                     Text(
                       auditor,
-                      style: const TextStyle(color: AppColors.muted, fontSize: 10),
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 10,
+                      ),
                     ),
                   ],
                 ),
@@ -5072,7 +6002,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
               ),
               child: const Row(
                 children: [
-                  Icon(Icons.calendar_today_outlined, size: 12, color: AppColors.gold),
+                  Icon(
+                    Icons.calendar_today_outlined,
+                    size: 12,
+                    color: AppColors.gold,
+                  ),
                   SizedBox(width: 6),
                   Text(
                     '2025/26 - S2',
@@ -5083,7 +6017,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     ),
                   ),
                   SizedBox(width: 4),
-                  Icon(Icons.keyboard_arrow_down, size: 14, color: AppColors.muted),
+                  Icon(
+                    Icons.keyboard_arrow_down,
+                    size: 14,
+                    color: AppColors.muted,
+                  ),
                 ],
               ),
             ),
@@ -5107,7 +6045,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   color: AppColors.successBackground.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.check, color: Colors.green.shade400, size: 14),
+                child: Icon(
+                  Icons.check,
+                  color: Colors.green.shade400,
+                  size: 14,
+                ),
               ),
               const SizedBox(width: 10),
               const Expanded(
@@ -5323,10 +6265,17 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                             children: [
                               Text(
                                 'SW106 • 3 CREDITS',
-                                style: TextStyle(color: AppColors.gold, fontSize: 10),
+                                style: TextStyle(
+                                  color: AppColors.gold,
+                                  fontSize: 10,
+                                ),
                               ),
                               SizedBox(width: 4),
-                              Icon(Icons.sync, color: AppColors.muted, size: 12),
+                              Icon(
+                                Icons.sync,
+                                color: AppColors.muted,
+                                size: 12,
+                              ),
                             ],
                           ),
                           Text(
@@ -5342,7 +6291,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     ],
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.surfaceRaised,
                       borderRadius: BorderRadius.circular(8),
@@ -5377,7 +6329,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 child: Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.surfaceRaised,
                         borderRadius: BorderRadius.circular(4),
@@ -5394,17 +6349,26 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                         children: [
                           Text(
                             'Main Exam (June 2026)',
-                            style: TextStyle(color: AppColors.onNavy, fontSize: 10),
+                            style: TextStyle(
+                              color: AppColors.onNavy,
+                              fontSize: 10,
+                            ),
                           ),
                           Text(
                             'CA: 18.0 • Exam: 24.0 (42.0%)',
-                            style: TextStyle(color: AppColors.muted, fontSize: 9),
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 9,
+                            ),
                           ),
                         ],
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.red.shade900.withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(4),
@@ -5432,7 +6396,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 child: Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.gold,
                         borderRadius: BorderRadius.circular(4),
@@ -5453,11 +6420,17 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                         children: [
                           Text(
                             'Resit Session (Sep 2026)',
-                            style: TextStyle(color: AppColors.onNavy, fontSize: 10),
+                            style: TextStyle(
+                              color: AppColors.onNavy,
+                              fontSize: 10,
+                            ),
                           ),
                           Text(
                             'CA Retained: 18.0 • Resit Exam: 54.0',
-                            style: TextStyle(color: AppColors.muted, fontSize: 9),
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 9,
+                            ),
                           ),
                         ],
                       ),
@@ -5487,15 +6460,24 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
-                      color: AppColors.successBackground.withValues(alpha: 0.15),
+                      color: AppColors.successBackground.withValues(
+                        alpha: 0.15,
+                      ),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: Colors.green.shade600),
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.refresh, size: 11, color: Colors.green.shade400),
+                        Icon(
+                          Icons.refresh,
+                          size: 11,
+                          color: Colors.green.shade400,
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           'Cleared via Supplementary Exam',
@@ -5551,7 +6533,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
               const SizedBox(height: 8),
               const Text(
                 'All financial milestones and tuition fee obligations for Semester 2 were completely verified by the Bursary Department on June 20, 2026. This official record has been encrypted, digitally countersigned by the Registrar, and constitutes a legally valid Liah Academy academic statement.',
-                style: TextStyle(color: AppColors.muted, fontSize: 10, height: 1.4),
+                style: TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 10,
+                  height: 1.4,
+                ),
               ),
               const Divider(color: AppColors.border, height: 20),
               const Row(
@@ -5614,7 +6600,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
               ),
               if (badgeText != null)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 1,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.gold,
                     borderRadius: BorderRadius.circular(3),
@@ -5628,8 +6617,7 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     ),
                   ),
                 ),
-              if (icon != null)
-                Icon(icon, color: AppColors.gold, size: 14),
+              if (icon != null) Icon(icon, color: AppColors.gold, size: 14),
             ],
           ),
           const SizedBox(height: 4),
@@ -5709,7 +6697,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     backgroundColor: AppColors.navyDeep,
                     child: Text(
                       code.substring(0, 2),
-                      style: const TextStyle(color: AppColors.gold, fontSize: 10),
+                      style: const TextStyle(
+                        color: AppColors.gold,
+                        fontSize: 10,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -5718,7 +6709,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     children: [
                       Text(
                         '$code • $credits',
-                        style: const TextStyle(color: AppColors.gold, fontSize: 10),
+                        style: const TextStyle(
+                          color: AppColors.gold,
+                          fontSize: 10,
+                        ),
                       ),
                       Text(
                         title,
@@ -5733,7 +6727,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 ],
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.gold,
                   borderRadius: BorderRadius.circular(8),
@@ -5773,7 +6770,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
               children: [
                 Column(
                   children: [
-                    const Text('CA (30)', style: TextStyle(color: AppColors.muted, fontSize: 9)),
+                    const Text(
+                      'CA (30)',
+                      style: TextStyle(color: AppColors.muted, fontSize: 9),
+                    ),
                     const SizedBox(height: 2),
                     Text(
                       ca,
@@ -5788,7 +6788,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 Container(width: 1, height: 24, color: AppColors.border),
                 Column(
                   children: [
-                    const Text('EXAM (70)', style: TextStyle(color: AppColors.muted, fontSize: 9)),
+                    const Text(
+                      'EXAM (70)',
+                      style: TextStyle(color: AppColors.muted, fontSize: 9),
+                    ),
                     const SizedBox(height: 2),
                     Text(
                       exam,
@@ -5803,7 +6806,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 Container(width: 1, height: 24, color: AppColors.border),
                 Column(
                   children: [
-                    const Text('TOTAL MARK', style: TextStyle(color: AppColors.muted, fontSize: 9)),
+                    const Text(
+                      'TOTAL MARK',
+                      style: TextStyle(color: AppColors.muted, fontSize: 9),
+                    ),
                     const SizedBox(height: 2),
                     Text(
                       total,
@@ -5908,14 +6914,19 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   backgroundColor: AppColors.gold,
                   foregroundColor: AppColors.navyDeep,
                   padding: const EdgeInsets.symmetric(vertical: 11),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
                 onPressed: () {
                   Navigator.pop(ctx);
                   _showTimetablePdfModal(context);
                 },
                 icon: const Icon(Icons.download, size: 18),
-                label: const Text('Download Timetable (Official PDF)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                label: const Text(
+                  'Download Timetable (Official PDF)',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -5934,7 +6945,7 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
       'FACULTY DASHBOARD',
       'ASSIGNED COURSES',
       'ATTENDANCE REGISTER',
-      'FACULTY PROFILE'
+      'FACULTY PROFILE',
     ];
     final currentSection = tabSectionNames[_facultyTabIndex];
     final isDesktop = MediaQuery.sizeOf(context).width >= 850;
@@ -5949,7 +6960,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
       const StaffCoursesPage(),
       const AttendanceRegisterPage(),
       StaffProfilePage(
-        staffName: data.displayName.isNotEmpty ? data.displayName : 'Engr. Divine Mbella',
+        staffName: data.displayName.isNotEmpty
+            ? data.displayName
+            : 'Engr. Divine Mbella',
         staffId: data.userId.isNotEmpty ? data.userId : 'LIAH-FAC-2019-012',
         onSignOut: widget.onSignOut,
       ),
@@ -6009,10 +7022,7 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
         child: _buildFacultyTopBar(data, currentSection),
       ),
       body: SafeArea(
-        child: IndexedStack(
-          index: _facultyTabIndex,
-          children: staffPages,
-        ),
+        child: IndexedStack(index: _facultyTabIndex, children: staffPages),
       ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
@@ -6061,7 +7071,8 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
   // ---------------------------------------------------------------------------
 
   Widget _buildFacultyTopBar(DashboardData data, String currentSection) {
-    final facultyName = data.displayName.isNotEmpty && data.displayName != 'User'
+    final facultyName =
+        data.displayName.isNotEmpty && data.displayName != 'User'
         ? data.displayName
         : 'Dr. Raymond Vance';
     final facultyId = data.userId.isNotEmpty && data.userId != 'LC-2026-001'
@@ -6077,7 +7088,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
           children: [
             Builder(
               builder: (ctx) => IconButton(
-                icon: const Icon(Icons.menu_rounded, color: AppColors.onNavy, size: 24),
+                icon: const Icon(
+                  Icons.menu_rounded,
+                  color: AppColors.onNavy,
+                  size: 24,
+                ),
                 tooltip: 'Navigation Menu',
                 onPressed: () => Scaffold.of(ctx).openDrawer(),
                 padding: EdgeInsets.zero,
@@ -6099,11 +7114,8 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 child: Image.asset(
                   'assets/images/logo.png',
                   fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => const Icon(
-                    Icons.school,
-                    color: AppColors.gold,
-                    size: 20,
-                  ),
+                  errorBuilder: (context, error, stackTrace) =>
+                      const Icon(Icons.school, color: AppColors.gold, size: 20),
                 ),
               ),
             ),
@@ -6113,7 +7125,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Row(
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 1,
                     children: [
                       const Text(
                         'LIAH ACADEMY',
@@ -6126,7 +7140,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                       ),
                       const SizedBox(width: 6),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 1,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.gold.withValues(alpha: 0.18),
                           borderRadius: BorderRadius.circular(4),
@@ -6143,6 +7160,8 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.5,
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],
@@ -6172,13 +7191,18 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text('Faculty Notice: Continuous assessment deadline approaching for SWE201.'),
+                        content: Text(
+                          'Faculty Notice: Continuous assessment deadline approaching for SWE201.',
+                        ),
                         behavior: SnackBarBehavior.floating,
                       ),
                     );
                   },
                   padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                  constraints: const BoxConstraints(
+                    minWidth: 36,
+                    minHeight: 36,
+                  ),
                 ),
                 Positioned(
                   top: 6,
@@ -6244,9 +7268,16 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   value: 'settings',
                   child: Row(
                     children: [
-                      Icon(Icons.settings_outlined, color: AppColors.gold, size: 18),
+                      Icon(
+                        Icons.settings_outlined,
+                        color: AppColors.gold,
+                        size: 18,
+                      ),
                       SizedBox(width: 8),
-                      Text('Settings & Preferences', style: TextStyle(color: AppColors.onNavy, fontSize: 13)),
+                      Text(
+                        'Settings & Preferences',
+                        style: TextStyle(color: AppColors.onNavy, fontSize: 13),
+                      ),
                     ],
                   ),
                 ),
@@ -6254,9 +7285,16 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   value: 'handbook',
                   child: Row(
                     children: [
-                      Icon(Icons.menu_book_outlined, color: AppColors.gold, size: 18),
+                      Icon(
+                        Icons.menu_book_outlined,
+                        color: AppColors.gold,
+                        size: 18,
+                      ),
                       SizedBox(width: 8),
-                      Text('Senate Grading Norms', style: TextStyle(color: AppColors.onNavy, fontSize: 13)),
+                      Text(
+                        'Senate Grading Norms',
+                        style: TextStyle(color: AppColors.onNavy, fontSize: 13),
+                      ),
                     ],
                   ),
                 ),
@@ -6266,7 +7304,13 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     children: [
                       Icon(Icons.logout, color: Color(0xFFF87171), size: 18),
                       SizedBox(width: 8),
-                      Text('Sign out', style: TextStyle(color: Color(0xFFF87171), fontWeight: FontWeight.bold)),
+                      Text(
+                        'Sign out',
+                        style: TextStyle(
+                          color: Color(0xFFF87171),
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -6296,7 +7340,8 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
 
   // ignore: unused_element
   Widget _buildFacultyHomeTab(DashboardData data) {
-    final facultyName = data.displayName.isNotEmpty && data.displayName != 'User'
+    final facultyName =
+        data.displayName.isNotEmpty && data.displayName != 'User'
         ? data.displayName
         : 'Dr. Raymond Vance';
     final facultyId = data.userId.isNotEmpty && data.userId != 'LC-2026-001'
@@ -6376,11 +7421,18 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                         Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3.5,
+                              ),
                               decoration: BoxDecoration(
                                 color: const Color(0xFF0C1536),
                                 borderRadius: BorderRadius.circular(6),
-                                border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
+                                border: Border.all(
+                                  color: AppColors.border.withValues(
+                                    alpha: 0.6,
+                                  ),
+                                ),
                               ),
                               child: Text(
                                 facultyId,
@@ -6393,11 +7445,18 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                             ),
                             const SizedBox(width: 8),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3.5,
+                              ),
                               decoration: BoxDecoration(
                                 color: const Color(0xFF0C1536),
                                 borderRadius: BorderRadius.circular(6),
-                                border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
+                                border: Border.all(
+                                  color: AppColors.border.withValues(
+                                    alpha: 0.6,
+                                  ),
+                                ),
                               ),
                               child: const Text(
                                 '2026/2027 S1',
@@ -6419,7 +7478,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     decoration: BoxDecoration(
                       color: const Color(0xFF0C1536),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.gold.withValues(alpha: 0.5), width: 1.5),
+                      border: Border.all(
+                        color: AppColors.gold.withValues(alpha: 0.5),
+                        width: 1.5,
+                      ),
                     ),
                     child: const ClipRRect(
                       borderRadius: BorderRadius.all(Radius.circular(10)),
@@ -6444,7 +7506,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                       decoration: BoxDecoration(
                         color: const Color(0xFF0B1433),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
+                        border: Border.all(
+                          color: AppColors.border.withValues(alpha: 0.5),
+                        ),
                       ),
                       child: const Column(
                         children: [
@@ -6460,7 +7524,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                           Text(
                             'Assigned\nCourses',
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: AppColors.muted, fontSize: 10, height: 1.2),
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 10,
+                              height: 1.2,
+                            ),
                           ),
                         ],
                       ),
@@ -6473,7 +7541,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                       decoration: BoxDecoration(
                         color: const Color(0xFF0B1433),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
+                        border: Border.all(
+                          color: AppColors.border.withValues(alpha: 0.5),
+                        ),
                       ),
                       child: const Column(
                         children: [
@@ -6489,7 +7559,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                           Text(
                             'Classes\nToday',
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: AppColors.muted, fontSize: 10, height: 1.2),
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 10,
+                              height: 1.2,
+                            ),
                           ),
                         ],
                       ),
@@ -6502,7 +7576,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                       decoration: BoxDecoration(
                         color: const Color(0xFF0B1433),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
+                        border: Border.all(
+                          color: AppColors.border.withValues(alpha: 0.5),
+                        ),
                       ),
                       child: const Column(
                         children: [
@@ -6518,7 +7594,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                           Text(
                             'Grade\nReview',
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: AppColors.muted, fontSize: 10, height: 1.2),
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 10,
+                              height: 1.2,
+                            ),
                           ),
                         ],
                       ),
@@ -6662,11 +7742,18 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                               ),
                             ),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
                                 color: const Color(0xFF0C1536),
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
+                                border: Border.all(
+                                  color: AppColors.border.withValues(
+                                    alpha: 0.6,
+                                  ),
+                                ),
                               ),
                               child: const Text(
                                 'Deadline: Oct 24',
@@ -6721,7 +7808,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     children: [
                       Text(
                         'Resume Grade Entry',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
                       ),
                       SizedBox(width: 6),
                       Icon(Icons.arrow_forward, size: 16),
@@ -6785,7 +7875,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 icon: Icons.badge_outlined,
                 title: 'Class Rosters',
                 subtitle: '4 Cohorts',
-                onTap: () => _showFacultyRosterModal(context, 'Class Rosters — 4 Cohorts'),
+                onTap: () => _showFacultyRosterModal(
+                  context,
+                  'Class Rosters — 4 Cohorts',
+                ),
               ),
             ),
           ],
@@ -6844,7 +7937,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.gold,
                           borderRadius: BorderRadius.circular(4),
@@ -6884,13 +7980,23 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
               const SizedBox(height: 6),
               const Row(
                 children: [
-                  Icon(Icons.location_on_outlined, color: AppColors.gold, size: 13),
+                  Icon(
+                    Icons.location_on_outlined,
+                    color: AppColors.gold,
+                    size: 13,
+                  ),
                   SizedBox(width: 4),
-                  Text('Hall B-104 (Campus A)', style: TextStyle(color: AppColors.muted, fontSize: 11)),
+                  Text(
+                    'Hall B-104 (Campus A)',
+                    style: TextStyle(color: AppColors.muted, fontSize: 11),
+                  ),
                   Text('  •  ', style: TextStyle(color: AppColors.muted)),
                   Icon(Icons.school_outlined, color: AppColors.gold, size: 13),
                   SizedBox(width: 4),
-                  Text('SEL200 (Cohort A) • 38', style: TextStyle(color: AppColors.muted, fontSize: 11)),
+                  Text(
+                    'SEL200 (Cohort A) • 38',
+                    style: TextStyle(color: AppColors.muted, fontSize: 11),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -6900,27 +8006,52 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     child: ElevatedButton.icon(
                       onPressed: () => setState(() => _facultyTabIndex = 2),
                       icon: const Icon(Icons.checklist, size: 15),
-                      label: const Text('Take Attendance', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
+                      label: const Text(
+                        'Take Attendance',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.gold,
                         foregroundColor: AppColors.navyDeep,
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: () => _showFacultyRosterModal(context, 'SW201 Roster (SEL200)'),
-                      icon: const Icon(Icons.people_outline, size: 15, color: AppColors.onNavy),
-                      label: const Text('View Roster', style: TextStyle(color: AppColors.onNavy, fontSize: 11.5)),
+                      onPressed: () => _showFacultyRosterModal(
+                        context,
+                        'SW201 Roster (SEL200)',
+                      ),
+                      icon: const Icon(
+                        Icons.people_outline,
+                        size: 15,
+                        color: AppColors.onNavy,
+                      ),
+                      label: const Text(
+                        'View Roster',
+                        style: TextStyle(
+                          color: AppColors.onNavy,
+                          fontSize: 11.5,
+                        ),
+                      ),
                       style: OutlinedButton.styleFrom(
                         backgroundColor: const Color(0xFF0C1536),
-                        side: BorderSide(color: AppColors.border.withValues(alpha: 0.6)),
+                        side: BorderSide(
+                          color: AppColors.border.withValues(alpha: 0.6),
+                        ),
                         padding: const EdgeInsets.symmetric(vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                     ),
                   ),
@@ -6949,7 +8080,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFF1E2D5E),
                           borderRadius: BorderRadius.circular(4),
@@ -6974,7 +8108,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                       ),
                     ],
                   ),
-                  const Icon(Icons.slideshow_outlined, color: AppColors.muted, size: 18),
+                  const Icon(
+                    Icons.slideshow_outlined,
+                    color: AppColors.muted,
+                    size: 18,
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -6989,13 +8127,23 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
               const SizedBox(height: 6),
               const Row(
                 children: [
-                  Icon(Icons.laptop_chromebook, color: AppColors.gold, size: 13),
+                  Icon(
+                    Icons.laptop_chromebook,
+                    color: AppColors.gold,
+                    size: 13,
+                  ),
                   SizedBox(width: 4),
-                  Text('Lab 3 (Engineering Block)', style: TextStyle(color: AppColors.muted, fontSize: 11)),
+                  Text(
+                    'Lab 3 (Engineering Block)',
+                    style: TextStyle(color: AppColors.muted, fontSize: 11),
+                  ),
                   Text('  •  ', style: TextStyle(color: AppColors.muted)),
                   Icon(Icons.school_outlined, color: AppColors.gold, size: 13),
                   SizedBox(width: 4),
-                  Text('CS L100 • 42 Students', style: TextStyle(color: AppColors.muted, fontSize: 11)),
+                  Text(
+                    'CS L100 • 42 Students',
+                    style: TextStyle(color: AppColors.muted, fontSize: 11),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -7004,13 +8152,27 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: () => setState(() => _facultyTabIndex = 2),
-                      icon: const Icon(Icons.checklist, size: 15, color: AppColors.onNavy),
-                      label: const Text('Take Attendance', style: TextStyle(color: AppColors.onNavy, fontSize: 11.5)),
+                      icon: const Icon(
+                        Icons.checklist,
+                        size: 15,
+                        color: AppColors.onNavy,
+                      ),
+                      label: const Text(
+                        'Take Attendance',
+                        style: TextStyle(
+                          color: AppColors.onNavy,
+                          fontSize: 11.5,
+                        ),
+                      ),
                       style: OutlinedButton.styleFrom(
                         backgroundColor: const Color(0xFF0C1536),
-                        side: BorderSide(color: AppColors.border.withValues(alpha: 0.6)),
+                        side: BorderSide(
+                          color: AppColors.border.withValues(alpha: 0.6),
+                        ),
                         padding: const EdgeInsets.symmetric(vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                     ),
                   ),
@@ -7020,18 +8182,34 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                       onPressed: () {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Lab 3 Materials: Module 4 worksheets loaded.'),
+                            content: Text(
+                              'Lab 3 Materials: Module 4 worksheets loaded.',
+                            ),
                             behavior: SnackBarBehavior.floating,
                           ),
                         );
                       },
-                      icon: const Icon(Icons.folder_outlined, size: 15, color: AppColors.onNavy),
-                      label: const Text('Lab Materials', style: TextStyle(color: AppColors.onNavy, fontSize: 11.5)),
+                      icon: const Icon(
+                        Icons.folder_outlined,
+                        size: 15,
+                        color: AppColors.onNavy,
+                      ),
+                      label: const Text(
+                        'Lab Materials',
+                        style: TextStyle(
+                          color: AppColors.onNavy,
+                          fontSize: 11.5,
+                        ),
+                      ),
                       style: OutlinedButton.styleFrom(
                         backgroundColor: const Color(0xFF0C1536),
-                        side: BorderSide(color: AppColors.border.withValues(alpha: 0.6)),
+                        side: BorderSide(
+                          color: AppColors.border.withValues(alpha: 0.6),
+                        ),
                         padding: const EdgeInsets.symmetric(vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                     ),
                   ),
@@ -7096,7 +8274,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   color: const Color(0xFF0C1536),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.shield_outlined, color: AppColors.gold, size: 18),
+                child: const Icon(
+                  Icons.shield_outlined,
+                  color: AppColors.gold,
+                  size: 18,
+                ),
               ),
               const SizedBox(width: 10),
               const Expanded(
@@ -7106,14 +8288,30 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Office of the Registrar', style: TextStyle(color: AppColors.muted, fontSize: 10)),
-                        Text('2h ago', style: TextStyle(color: AppColors.muted, fontSize: 10)),
+                        Text(
+                          'Office of the Registrar',
+                          style: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 10,
+                          ),
+                        ),
+                        Text(
+                          '2h ago',
+                          style: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 10,
+                          ),
+                        ),
                       ],
                     ),
                     SizedBox(height: 3),
                     Text(
                       'Semester 1 Exam Script Archival Policy',
-                      style: TextStyle(color: AppColors.onNavy, fontSize: 12.5, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: AppColors.onNavy,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     SizedBox(height: 2),
                     Text(
@@ -7147,7 +8345,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   color: const Color(0xFF0C1536),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.account_balance_outlined, color: AppColors.gold, size: 18),
+                child: const Icon(
+                  Icons.account_balance_outlined,
+                  color: AppColors.gold,
+                  size: 18,
+                ),
               ),
               const SizedBox(width: 10),
               const Expanded(
@@ -7157,14 +8359,30 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Department Chair', style: TextStyle(color: AppColors.muted, fontSize: 10)),
-                        Text('Yesterday', style: TextStyle(color: AppColors.muted, fontSize: 10)),
+                        Text(
+                          'Department Chair',
+                          style: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 10,
+                          ),
+                        ),
+                        Text(
+                          'Yesterday',
+                          style: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 10,
+                          ),
+                        ),
                       ],
                     ),
                     SizedBox(height: 3),
                     Text(
                       'Mid-Term Continuous Assessment Mod...',
-                      style: TextStyle(color: AppColors.onNavy, fontSize: 12.5, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: AppColors.onNavy,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     SizedBox(height: 2),
                     Text(
@@ -7191,8 +8409,12 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
     final divineExam = _customExamScores['LIAH-2026-SV0390'];
     final divineHasExam = divineExam != null;
     final divineTotal = divineHasExam ? (18.0 + divineExam) : null;
-    final divineGrade = divineHasExam ? (divineTotal! >= 80 ? 'A' : (divineTotal >= 70 ? 'B+' : 'C')) : null;
-    final divinePoints = divineHasExam ? (divineTotal! >= 80 ? 4.00 : (divineTotal >= 70 ? 3.50 : 2.50)) : null;
+    final divineGrade = divineHasExam
+        ? (divineTotal! >= 80 ? 'A' : (divineTotal >= 70 ? 'B+' : 'C'))
+        : null;
+    final divinePoints = divineHasExam
+        ? (divineTotal! >= 80 ? 4.00 : (divineTotal >= 70 ? 3.50 : 2.50))
+        : null;
 
     final List<_FacultyStudentGradeModel> allStudents = [
       const _FacultyStudentGradeModel(
@@ -7229,7 +8451,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
         total: divineTotal,
         grade: divineGrade,
         points: divinePoints,
-        warningMessage: divineHasExam ? null : 'Exam mark missing. Calculation suspended.',
+        warningMessage: divineHasExam
+            ? null
+            : 'Exam mark missing. Calculation suspended.',
         trailingAction: divineHasExam ? null : 'Action Needed',
         trailingIcon: divineHasExam ? Icons.thumb_up_alt_outlined : null,
       ),
@@ -7271,7 +8495,8 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
 
       if (_facultyGradesSearchQuery.trim().isNotEmpty) {
         final q = _facultyGradesSearchQuery.trim().toLowerCase();
-        return s.name.toLowerCase().contains(q) || s.matricule.toLowerCase().contains(q);
+        return s.name.toLowerCase().contains(q) ||
+            s.matricule.toLowerCase().contains(q);
       }
       return true;
     }).toList();
@@ -7287,7 +8512,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
               decoration: BoxDecoration(
                 color: const Color(0xFF13204D),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.border.withValues(alpha: 0.7)),
+                border: Border.all(
+                  color: AppColors.border.withValues(alpha: 0.7),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -7319,11 +8546,18 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                       ),
                       const Row(
                         children: [
-                          Icon(Icons.edit_outlined, color: AppColors.muted, size: 13),
+                          Icon(
+                            Icons.edit_outlined,
+                            color: AppColors.muted,
+                            size: 13,
+                          ),
                           SizedBox(width: 4),
                           Text(
                             'Autosaved 14:32',
-                            style: TextStyle(color: AppColors.muted, fontSize: 10.5),
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 10.5,
+                            ),
                           ),
                         ],
                       ),
@@ -7351,14 +8585,20 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     decoration: BoxDecoration(
                       color: const Color(0xFF0C1536),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
+                      border: Border.all(
+                        color: AppColors.border.withValues(alpha: 0.5),
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Row(
                           children: [
-                            Icon(Icons.hourglass_top, color: AppColors.gold, size: 14),
+                            Icon(
+                              Icons.hourglass_top,
+                              color: AppColors.gold,
+                              size: 14,
+                            ),
                             SizedBox(width: 6),
                             Expanded(
                               child: Text(
@@ -7383,15 +8623,26 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                         const SizedBox(height: 5),
                         const Text(
                           'Formula: Total = CA + Exam. Validated against senate grading policy.',
-                          style: TextStyle(color: AppColors.muted, fontSize: 10),
+                          style: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 10,
+                          ),
                         ),
                         const SizedBox(height: 10),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('Progress', style: TextStyle(color: AppColors.muted, fontSize: 10.5)),
+                            const Text(
+                              'Progress',
+                              style: TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 10.5,
+                              ),
+                            ),
                             Text(
-                              divineHasExam ? '41 / 42 Graded (98%)' : '40 / 42 Graded (95%)',
+                              divineHasExam
+                                  ? '41 / 42 Graded (98%)'
+                                  : '40 / 42 Graded (95%)',
                               style: const TextStyle(
                                 color: AppColors.gold,
                                 fontSize: 11,
@@ -7406,7 +8657,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                           child: LinearProgressIndicator(
                             value: divineHasExam ? 0.98 : 0.95,
                             backgroundColor: const Color(0xFF1E2D5E),
-                            valueColor: const AlwaysStoppedAnimation(AppColors.gold),
+                            valueColor: const AlwaysStoppedAnimation(
+                              AppColors.gold,
+                            ),
                             minHeight: 5,
                           ),
                         ),
@@ -7425,7 +8678,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
               decoration: BoxDecoration(
                 color: const Color(0xFF13204D),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
+                border: Border.all(
+                  color: AppColors.border.withValues(alpha: 0.6),
+                ),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Row(
@@ -7434,21 +8689,33 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   const SizedBox(width: 8),
                   Expanded(
                     child: TextField(
-                      style: const TextStyle(color: AppColors.onNavy, fontSize: 12.5),
+                      style: const TextStyle(
+                        color: AppColors.onNavy,
+                        fontSize: 12.5,
+                      ),
                       decoration: const InputDecoration(
                         hintText: 'Search student name or matricule...',
-                        hintStyle: TextStyle(color: AppColors.muted, fontSize: 12),
+                        hintStyle: TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 12,
+                        ),
                         border: InputBorder.none,
                         isDense: true,
                         contentPadding: EdgeInsets.zero,
                       ),
-                      onChanged: (val) => setState(() => _facultyGradesSearchQuery = val),
+                      onChanged: (val) =>
+                          setState(() => _facultyGradesSearchQuery = val),
                     ),
                   ),
                   if (_facultyGradesSearchQuery.isNotEmpty)
                     GestureDetector(
-                      onTap: () => setState(() => _facultyGradesSearchQuery = ''),
-                      child: const Icon(Icons.close, color: AppColors.muted, size: 16),
+                      onTap: () =>
+                          setState(() => _facultyGradesSearchQuery = ''),
+                      child: const Icon(
+                        Icons.close,
+                        color: AppColors.muted,
+                        size: 16,
+                      ),
                     ),
                 ],
               ),
@@ -7480,7 +8747,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
               decoration: BoxDecoration(
                 color: const Color(0xFF13204D),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
+                border: Border.all(
+                  color: AppColors.border.withValues(alpha: 0.5),
+                ),
               ),
               child: const Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -7526,7 +8795,12 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
             decoration: BoxDecoration(
               color: const Color(0xFF0B1433),
-              border: Border(top: BorderSide(color: AppColors.border.withValues(alpha: 0.8), width: 1)),
+              border: Border(
+                top: BorderSide(
+                  color: AppColors.border.withValues(alpha: 0.8),
+                  width: 1,
+                ),
+              ),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.5),
@@ -7567,28 +8841,57 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   children: [
                     Expanded(
                       child: OutlinedButton.icon(
-                        onPressed: () => _showGradeBroadsheetPdfModal(context, 'SWE201'),
-                        icon: const Icon(Icons.picture_as_pdf, size: 14, color: AppColors.gold),
-                        label: const Text('PDF Slip', style: TextStyle(color: AppColors.gold, fontSize: 11.5, fontWeight: FontWeight.bold)),
+                        onPressed: () =>
+                            _showGradeBroadsheetPdfModal(context, 'SWE201'),
+                        icon: const Icon(
+                          Icons.picture_as_pdf,
+                          size: 14,
+                          color: AppColors.gold,
+                        ),
+                        label: const Text(
+                          'PDF Slip',
+                          style: TextStyle(
+                            color: AppColors.gold,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         style: OutlinedButton.styleFrom(
                           backgroundColor: const Color(0xFF13204D),
                           side: const BorderSide(color: AppColors.gold),
                           padding: const EdgeInsets.symmetric(vertical: 11),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: OutlinedButton.icon(
-                        onPressed: () => _showGradeValidationReport(context, divineHasExam),
-                        icon: const Icon(Icons.tune, size: 14, color: AppColors.onNavy),
-                        label: const Text('Validate', style: TextStyle(color: AppColors.onNavy, fontSize: 12)),
+                        onPressed: () =>
+                            _showGradeValidationReport(context, divineHasExam),
+                        icon: const Icon(
+                          Icons.tune,
+                          size: 14,
+                          color: AppColors.onNavy,
+                        ),
+                        label: const Text(
+                          'Validate',
+                          style: TextStyle(
+                            color: AppColors.onNavy,
+                            fontSize: 12,
+                          ),
+                        ),
                         style: OutlinedButton.styleFrom(
                           backgroundColor: const Color(0xFF13204D),
-                          side: BorderSide(color: AppColors.border.withValues(alpha: 0.6)),
+                          side: BorderSide(
+                            color: AppColors.border.withValues(alpha: 0.6),
+                          ),
                           padding: const EdgeInsets.symmetric(vertical: 11),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
                       ),
                     ),
@@ -7598,13 +8901,21 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                       child: ElevatedButton.icon(
                         onPressed: () => _showGradeSubmissionModal(context),
                         icon: const Icon(Icons.arrow_forward, size: 14),
-                        label: const Text('Submit →', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
+                        label: const Text(
+                          'Submit →',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.gold,
                           foregroundColor: AppColors.navyDeep,
                           elevation: 0,
                           padding: const EdgeInsets.symmetric(vertical: 11),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
                       ),
                     ),
@@ -7683,7 +8994,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
             decoration: BoxDecoration(
               color: const Color(0xFF13204D),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
+              border: Border.all(
+                color: AppColors.border.withValues(alpha: 0.6),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -7692,11 +9005,16 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 2.5,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.gold.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(5),
-                        border: Border.all(color: AppColors.gold.withValues(alpha: 0.5)),
+                        border: Border.all(
+                          color: AppColors.gold.withValues(alpha: 0.5),
+                        ),
                       ),
                       child: Text(
                         c['code'] as String,
@@ -7709,7 +9027,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     ),
                     Text(
                       '${c['students']} Students Enrolled',
-                      style: const TextStyle(color: AppColors.muted, fontSize: 11),
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 11,
+                      ),
                     ),
                   ],
                 ),
@@ -7730,7 +9051,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 const SizedBox(height: 10),
                 Text(
                   'Syllabus Coverage: ${c['syllabus']}',
-                  style: const TextStyle(color: AppColors.onNavy, fontSize: 10.5),
+                  style: const TextStyle(
+                    color: AppColors.onNavy,
+                    fontSize: 10.5,
+                  ),
                 ),
                 const SizedBox(height: 5),
                 ClipRRect(
@@ -7753,9 +9077,17 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                           foregroundColor: AppColors.navyDeep,
                           elevation: 0,
                           padding: const EdgeInsets.symmetric(vertical: 9),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
-                        child: const Text('Enter Grades', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
+                        child: const Text(
+                          'Enter Grades',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -7764,11 +9096,21 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                         onPressed: () => setState(() => _facultyTabIndex = 2),
                         style: OutlinedButton.styleFrom(
                           backgroundColor: const Color(0xFF0C1536),
-                          side: BorderSide(color: AppColors.border.withValues(alpha: 0.6)),
+                          side: BorderSide(
+                            color: AppColors.border.withValues(alpha: 0.6),
+                          ),
                           padding: const EdgeInsets.symmetric(vertical: 9),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
-                        child: const Text('Attendance', style: TextStyle(color: AppColors.onNavy, fontSize: 11.5)),
+                        child: const Text(
+                          'Attendance',
+                          style: TextStyle(
+                            color: AppColors.onNavy,
+                            fontSize: 11.5,
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -7788,37 +9130,57 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
   // ignore: unused_element
   Widget _buildFacultyAttendanceTab(DashboardData data) {
     final students = [
-      {'name': 'Brenda N. Tabi', 'mat': 'LIAH-2026-SV0482', 'default': 'present'},
-      {'name': 'Emmanuel K. Che', 'mat': 'LIAH-2026-SV0419', 'default': 'present'},
+      {
+        'name': 'Brenda N. Tabi',
+        'mat': 'LIAH-2026-SV0482',
+        'default': 'present',
+      },
+      {
+        'name': 'Emmanuel K. Che',
+        'mat': 'LIAH-2026-SV0419',
+        'default': 'present',
+      },
       {'name': 'Divine F. Ayuk', 'mat': 'LIAH-2026-SV0390', 'default': 'late'},
-      {'name': 'Marcelle O. Ndong', 'mat': 'LIAH-2026-SV0532', 'default': 'absent'},
-      {'name': 'Boris T. Enow', 'mat': 'LIAH-2026-SV0441', 'default': 'present'},
+      {
+        'name': 'Marcelle O. Ndong',
+        'mat': 'LIAH-2026-SV0532',
+        'default': 'absent',
+      },
+      {
+        'name': 'Boris T. Enow',
+        'mat': 'LIAH-2026-SV0441',
+        'default': 'present',
+      },
     ];
 
     // Lecturer Course-Level Authorization Check:
     // Only designated lecturer (Dr. Raymond Vance) assigned to SWE201 / SWE101 can mark attendance!
-    final isAssigned = _selectedAttendanceCourseCode == 'SWE201' || _selectedAttendanceCourseCode == 'SWE101';
-    final courseInstructor = (_selectedAttendanceCourseCode == 'SWE201' || _selectedAttendanceCourseCode == 'SWE101')
+    final isAssigned =
+        _selectedAttendanceCourseCode == 'SWE201' ||
+        _selectedAttendanceCourseCode == 'SWE101';
+    final courseInstructor =
+        (_selectedAttendanceCourseCode == 'SWE201' ||
+            _selectedAttendanceCourseCode == 'SWE101')
         ? 'Dr. Raymond Vance (You)'
         : (_selectedAttendanceCourseCode == 'CEF205'
-            ? 'Dr. Beatrice M. Ngu (Staff ID: LIAH-FAC-008)'
-            : 'Prof. Samuel E. Mbella (Staff ID: LIAH-FAC-003)');
+              ? 'Dr. Beatrice M. Ngu (Staff ID: LIAH-FAC-008)'
+              : 'Prof. Samuel E. Mbella (Staff ID: LIAH-FAC-003)');
 
     final courseTitle = _selectedAttendanceCourseCode == 'SWE201'
         ? 'Advanced Data Structures'
         : (_selectedAttendanceCourseCode == 'SWE101'
-            ? 'Intro to Programming & Algorithms'
-            : (_selectedAttendanceCourseCode == 'CEF205'
-                ? 'Digital Logic & Microprocessors'
-                : 'Computer Networks & Protocols'));
+              ? 'Intro to Programming & Algorithms'
+              : (_selectedAttendanceCourseCode == 'CEF205'
+                    ? 'Digital Logic & Microprocessors'
+                    : 'Computer Networks & Protocols'));
 
     final courseVenue = _selectedAttendanceCourseCode == 'SWE201'
         ? 'Hall B-104 • Campus A'
         : (_selectedAttendanceCourseCode == 'SWE101'
-            ? 'Amphithéâtre 2 • Campus B'
-            : (_selectedAttendanceCourseCode == 'CEF205'
-                ? 'Hall A-201 • Tech Block'
-                : 'Lab 1 • Networking Center'));
+              ? 'Amphithéâtre 2 • Campus B'
+              : (_selectedAttendanceCourseCode == 'CEF205'
+                    ? 'Hall A-201 • Tech Block'
+                    : 'Lab 1 • Networking Center'));
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 80),
@@ -7857,13 +9219,29 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    _buildAttendanceCourseChip('SWE201 (Assigned)', 'SWE201', true),
+                    _buildAttendanceCourseChip(
+                      'SWE201 (Assigned)',
+                      'SWE201',
+                      true,
+                    ),
                     const SizedBox(width: 8),
-                    _buildAttendanceCourseChip('SWE101 (Assigned)', 'SWE101', true),
+                    _buildAttendanceCourseChip(
+                      'SWE101 (Assigned)',
+                      'SWE101',
+                      true,
+                    ),
                     const SizedBox(width: 8),
-                    _buildAttendanceCourseChip('CEF205 (Dr. Ngu)', 'CEF205', false),
+                    _buildAttendanceCourseChip(
+                      'CEF205 (Dr. Ngu)',
+                      'CEF205',
+                      false,
+                    ),
                     const SizedBox(width: 8),
-                    _buildAttendanceCourseChip('ICT207 (Prof. Mbella)', 'ICT207', false),
+                    _buildAttendanceCourseChip(
+                      'ICT207 (Prof. Mbella)',
+                      'ICT207',
+                      false,
+                    ),
                   ],
                 ),
               ),
@@ -7902,7 +9280,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                       const SizedBox(height: 3),
                       Text(
                         'You are NOT the assigned lecturer for this course. Under Cameroon MINESUP & Senate Regulations, only $courseInstructor is authorized to register and seal attendance.',
-                        style: const TextStyle(color: AppColors.muted, fontSize: 11, height: 1.35),
+                        style: const TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 11,
+                          height: 1.35,
+                        ),
                       ),
                     ],
                   ),
@@ -7931,21 +9313,34 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: isAssigned ? AppColors.gold : AppColors.surface,
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
-                      isAssigned ? 'ACTIVE SESSION • WRITE ACCESS' : 'AUDIT SESSION • LOCKED',
+                      isAssigned
+                          ? 'ACTIVE SESSION • WRITE ACCESS'
+                          : 'AUDIT SESSION • LOCKED',
                       style: TextStyle(
-                        color: isAssigned ? AppColors.navyDeep : AppColors.muted,
+                        color: isAssigned
+                            ? AppColors.navyDeep
+                            : AppColors.muted,
                         fontSize: 9.5,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
-                  Text(courseVenue, style: const TextStyle(color: AppColors.muted, fontSize: 11)),
+                  Text(
+                    courseVenue,
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 11,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -7974,8 +9369,21 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                       ),
                       child: const Column(
                         children: [
-                          Text('35', style: TextStyle(color: Color(0xFF4ADE80), fontWeight: FontWeight.bold, fontSize: 16)),
-                          Text('Present', style: TextStyle(color: AppColors.muted, fontSize: 9.5)),
+                          Text(
+                            '35',
+                            style: TextStyle(
+                              color: Color(0xFF4ADE80),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                          Text(
+                            'Present',
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 9.5,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -7990,8 +9398,21 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                       ),
                       child: const Column(
                         children: [
-                          Text('2', style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 16)),
-                          Text('Late', style: TextStyle(color: AppColors.muted, fontSize: 9.5)),
+                          Text(
+                            '2',
+                            style: TextStyle(
+                              color: AppColors.gold,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                          Text(
+                            'Late',
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 9.5,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -8006,8 +9427,21 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                       ),
                       child: const Column(
                         children: [
-                          Text('1', style: TextStyle(color: Color(0xFFF87171), fontWeight: FontWeight.bold, fontSize: 16)),
-                          Text('Absent', style: TextStyle(color: AppColors.muted, fontSize: 9.5)),
+                          Text(
+                            '1',
+                            style: TextStyle(
+                              color: Color(0xFFF87171),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                          Text(
+                            'Absent',
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 9.5,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -8037,7 +9471,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 if (!isAssigned) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('🔒 Access Denied: Only $courseInstructor can mark attendance for $_selectedAttendanceCourseCode.'),
+                      content: Text(
+                        '🔒 Access Denied: Only $courseInstructor can mark attendance for $_selectedAttendanceCourseCode.',
+                      ),
                       backgroundColor: const Color(0xFF261517),
                       behavior: SnackBarBehavior.floating,
                     ),
@@ -8051,7 +9487,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 });
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('All students marked Present for active session.'),
+                    content: Text(
+                      'All students marked Present for active session.',
+                    ),
                     behavior: SnackBarBehavior.floating,
                   ),
                 );
@@ -8080,7 +9518,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
             decoration: BoxDecoration(
               color: const Color(0xFF13204D),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
+              border: Border.all(
+                color: AppColors.border.withValues(alpha: 0.5),
+              ),
             ),
             child: Row(
               children: [
@@ -8099,7 +9539,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                       const SizedBox(height: 2),
                       Text(
                         mat,
-                        style: const TextStyle(color: AppColors.muted, fontSize: 10.5),
+                        style: const TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 10.5,
+                        ),
                       ),
                     ],
                   ),
@@ -8114,7 +9557,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                         if (!isAssigned) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('🔒 Unauthorized: Only $courseInstructor can modify $_selectedAttendanceCourseCode attendance.'),
+                              content: Text(
+                                '🔒 Unauthorized: Only $courseInstructor can modify $_selectedAttendanceCourseCode attendance.',
+                              ),
                               backgroundColor: const Color(0xFF261517),
                               behavior: SnackBarBehavior.floating,
                             ),
@@ -8133,7 +9578,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                         if (!isAssigned) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('🔒 Unauthorized: Only $courseInstructor can modify $_selectedAttendanceCourseCode attendance.'),
+                              content: Text(
+                                '🔒 Unauthorized: Only $courseInstructor can modify $_selectedAttendanceCourseCode attendance.',
+                              ),
                               backgroundColor: const Color(0xFF261517),
                               behavior: SnackBarBehavior.floating,
                             ),
@@ -8152,7 +9599,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                         if (!isAssigned) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('🔒 Unauthorized: Only $courseInstructor can modify $_selectedAttendanceCourseCode attendance.'),
+                              content: Text(
+                                '🔒 Unauthorized: Only $courseInstructor can modify $_selectedAttendanceCourseCode attendance.',
+                              ),
                               backgroundColor: const Color(0xFF261517),
                               behavior: SnackBarBehavior.floating,
                             ),
@@ -8178,7 +9627,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 ? () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('✓ Attendance successfully synchronized for $_selectedAttendanceCourseCode.'),
+                        content: Text(
+                          '✓ Attendance successfully synchronized for $_selectedAttendanceCourseCode.',
+                        ),
                         behavior: SnackBarBehavior.floating,
                       ),
                     );
@@ -8186,7 +9637,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 : () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('🔒 Action Restricted: Only assigned instructor $courseInstructor can submit attendance.'),
+                        content: Text(
+                          '🔒 Action Restricted: Only assigned instructor $courseInstructor can submit attendance.',
+                        ),
                         backgroundColor: const Color(0xFF261517),
                         behavior: SnackBarBehavior.floating,
                       ),
@@ -8194,14 +9647,23 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   },
             style: ElevatedButton.styleFrom(
               backgroundColor: isAssigned ? AppColors.gold : AppColors.surface,
-              foregroundColor: isAssigned ? AppColors.navyDeep : AppColors.muted,
+              foregroundColor: isAssigned
+                  ? AppColors.navyDeep
+                  : AppColors.muted,
               elevation: 0,
               padding: const EdgeInsets.symmetric(vertical: 12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
             child: Text(
-              isAssigned ? 'Save & Synchronize Attendance' : '🔒 Read-Only (Restricted to $courseInstructor)',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: isAssigned ? 13 : 11.5),
+              isAssigned
+                  ? 'Save & Synchronize Attendance'
+                  : '🔒 Read-Only (Restricted to $courseInstructor)',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: isAssigned ? 13 : 11.5,
+              ),
             ),
           ),
         ),
@@ -8209,7 +9671,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
     );
   }
 
-  Widget _buildAttendanceCourseChip(String label, String code, bool isAssigned) {
+  Widget _buildAttendanceCourseChip(
+    String label,
+    String code,
+    bool isAssigned,
+  ) {
     final selected = _selectedAttendanceCourseCode == code;
     return GestureDetector(
       onTap: () => setState(() => _selectedAttendanceCourseCode = code),
@@ -8230,7 +9696,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
           mainAxisSize: MainAxisSize.min,
           children: [
             if (!isAssigned) ...[
-              Icon(Icons.lock, size: 12, color: selected ? Colors.white : AppColors.muted),
+              Icon(
+                Icons.lock,
+                size: 12,
+                color: selected ? Colors.white : AppColors.muted,
+              ),
               const SizedBox(width: 4),
             ],
             Text(
@@ -8278,15 +9748,19 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 title,
                 style: const TextStyle(color: AppColors.muted, fontSize: 11),
               ),
-              if (icon != null)
-                Icon(icon, color: AppColors.muted, size: 16),
+              if (icon != null) Icon(icon, color: AppColors.muted, size: 16),
               if (tag != null)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 1.5,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFE11D48).withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: const Color(0xFFE11D48).withValues(alpha: 0.6)),
+                    border: Border.all(
+                      color: const Color(0xFFE11D48).withValues(alpha: 0.6),
+                    ),
                   ),
                   child: Text(
                     tag,
@@ -8385,7 +9859,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   Text(
                     subtitle,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: AppColors.muted, fontSize: 10),
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 10,
+                    ),
                   ),
                 ],
               ),
@@ -8406,7 +9883,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
           color: isSelected ? AppColors.gold : const Color(0xFF13204D),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? AppColors.gold : AppColors.border.withValues(alpha: 0.6),
+            color: isSelected
+                ? AppColors.gold
+                : AppColors.border.withValues(alpha: 0.6),
           ),
         ),
         child: Text(
@@ -8494,7 +9973,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     const SizedBox(height: 1),
                     Text(
                       s.matricule,
-                      style: const TextStyle(color: AppColors.muted, fontSize: 10.5),
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 10.5,
+                      ),
                     ),
                   ],
                 ),
@@ -8525,11 +10007,16 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
             children: [
               Expanded(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFF0C1536),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
+                    border: Border.all(
+                      color: AppColors.border.withValues(alpha: 0.5),
+                    ),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -8537,12 +10024,20 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('CA Score', style: TextStyle(color: AppColors.muted, fontSize: 9.5)),
+                          const Text(
+                            'CA Score',
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 9.5,
+                            ),
+                          ),
                           const SizedBox(height: 2),
                           Text(
                             s.caScore.toStringAsFixed(1),
                             style: TextStyle(
-                              color: s.caScore < 15 ? const Color(0xFFF87171) : AppColors.onNavy,
+                              color: s.caScore < 15
+                                  ? const Color(0xFFF87171)
+                                  : AppColors.onNavy,
                               fontWeight: FontWeight.bold,
                               fontSize: 14,
                             ),
@@ -8551,10 +10046,20 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                       ),
                       Row(
                         children: [
-                          const Text('/30  ', style: TextStyle(color: AppColors.muted, fontSize: 10)),
+                          const Text(
+                            '/30  ',
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 10,
+                            ),
+                          ),
                           Icon(
-                            s.caScore < 15 ? Icons.error_outline : Icons.check_circle_outline,
-                            color: s.caScore < 15 ? const Color(0xFFF87171) : const Color(0xFF4ADE80),
+                            s.caScore < 15
+                                ? Icons.error_outline
+                                : Icons.check_circle_outline,
+                            color: s.caScore < 15
+                                ? const Color(0xFFF87171)
+                                : const Color(0xFF4ADE80),
                             size: 14,
                           ),
                         ],
@@ -8566,9 +10071,13 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
               const SizedBox(width: 8),
               Expanded(
                 child: GestureDetector(
-                  onTap: () => _showExamScoreEditDialog(context, s.name, s.matricule),
+                  onTap: () =>
+                      _showExamScoreEditDialog(context, s.name, s.matricule),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFF0C1536),
                       borderRadius: BorderRadius.circular(8),
@@ -8585,15 +10094,24 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              s.examScore == null ? 'Exam Score *' : 'Exam Score',
-                              style: const TextStyle(color: AppColors.muted, fontSize: 9.5),
+                              s.examScore == null
+                                  ? 'Exam Score *'
+                                  : 'Exam Score',
+                              style: const TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 9.5,
+                              ),
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              s.examScore != null ? s.examScore!.toStringAsFixed(1) : '0–70',
+                              s.examScore != null
+                                  ? s.examScore!.toStringAsFixed(1)
+                                  : '0–70',
                               style: TextStyle(
                                 color: s.examScore != null
-                                    ? (s.examScore! < 35 ? const Color(0xFFF87171) : AppColors.onNavy)
+                                    ? (s.examScore! < 35
+                                          ? const Color(0xFFF87171)
+                                          : AppColors.onNavy)
                                     : const Color(0xFFFBBF24),
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
@@ -8603,13 +10121,31 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                         ),
                         Row(
                           children: [
-                            const Text('/70  ', style: TextStyle(color: AppColors.muted, fontSize: 10)),
+                            const Text(
+                              '/70  ',
+                              style: TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 10,
+                              ),
+                            ),
                             if (s.examScore == null)
-                              const Icon(Icons.warning_amber_rounded, color: Color(0xFFFBBF24), size: 14)
+                              const Icon(
+                                Icons.warning_amber_rounded,
+                                color: Color(0xFFFBBF24),
+                                size: 14,
+                              )
                             else if (s.examScore! < 35)
-                              const Icon(Icons.error_outline, color: Color(0xFFF87171), size: 14)
+                              const Icon(
+                                Icons.error_outline,
+                                color: Color(0xFFF87171),
+                                size: 14,
+                              )
                             else
-                              const Icon(Icons.check_circle_outline, color: Color(0xFF4ADE80), size: 14),
+                              const Icon(
+                                Icons.check_circle_outline,
+                                color: Color(0xFF4ADE80),
+                                size: 14,
+                              ),
                           ],
                         ),
                       ],
@@ -8628,16 +10164,26 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
               decoration: BoxDecoration(
                 color: const Color(0xFF261908),
                 borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: const Color(0xFFFBBF24).withValues(alpha: 0.4)),
+                border: Border.all(
+                  color: const Color(0xFFFBBF24).withValues(alpha: 0.4),
+                ),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.warning_amber_rounded, color: Color(0xFFFBBF24), size: 13),
+                  const Icon(
+                    Icons.warning_amber_rounded,
+                    color: Color(0xFFFBBF24),
+                    size: 13,
+                  ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       s.warningMessage!,
-                      style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 10, fontWeight: FontWeight.w500),
+                      style: const TextStyle(
+                        color: Color(0xFFFBBF24),
+                        fontSize: 10,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],
@@ -8656,12 +10202,19 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   RichText(
                     text: TextSpan(
                       text: 'Total ',
-                      style: const TextStyle(color: AppColors.muted, fontSize: 11),
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 11,
+                      ),
                       children: [
                         TextSpan(
-                          text: s.total != null ? '${s.total!.toStringAsFixed(1)}%' : '--',
+                          text: s.total != null
+                              ? '${s.total!.toStringAsFixed(1)}%'
+                              : '--',
                           style: TextStyle(
-                            color: s.total != null && s.total! < 50 ? const Color(0xFFF87171) : AppColors.onNavy,
+                            color: s.total != null && s.total! < 50
+                                ? const Color(0xFFF87171)
+                                : AppColors.onNavy,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -8672,12 +10225,17 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   RichText(
                     text: TextSpan(
                       text: 'Grade ',
-                      style: const TextStyle(color: AppColors.muted, fontSize: 11),
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 11,
+                      ),
                       children: [
                         TextSpan(
                           text: s.grade ?? '--',
                           style: TextStyle(
-                            color: s.grade == 'F' ? const Color(0xFFF87171) : AppColors.gold,
+                            color: s.grade == 'F'
+                                ? const Color(0xFFF87171)
+                                : AppColors.gold,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -8688,11 +10246,19 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   RichText(
                     text: TextSpan(
                       text: 'Points ',
-                      style: const TextStyle(color: AppColors.muted, fontSize: 11),
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 11,
+                      ),
                       children: [
                         TextSpan(
-                          text: s.points != null ? s.points!.toStringAsFixed(2) : '--',
-                          style: const TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold),
+                          text: s.points != null
+                              ? s.points!.toStringAsFixed(2)
+                              : '--',
+                          style: const TextStyle(
+                            color: AppColors.onNavy,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ],
                     ),
@@ -8705,7 +10271,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 Text(
                   s.trailingAction!,
                   style: TextStyle(
-                    color: s.trailingAction == 'SUB-THRESHOLD' ? const Color(0xFFF87171) : const Color(0xFFFBBF24),
+                    color: s.trailingAction == 'SUB-THRESHOLD'
+                        ? const Color(0xFFF87171)
+                        : const Color(0xFFFBBF24),
                     fontSize: 10.5,
                     fontWeight: FontWeight.bold,
                   ),
@@ -8729,10 +10297,14 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
         width: 28,
         height: 28,
         decoration: BoxDecoration(
-          color: isActive ? activeColor.withValues(alpha: 0.2) : const Color(0xFF0C1536),
+          color: isActive
+              ? activeColor.withValues(alpha: 0.2)
+              : const Color(0xFF0C1536),
           borderRadius: BorderRadius.circular(6),
           border: Border.all(
-            color: isActive ? activeColor : AppColors.border.withValues(alpha: 0.5),
+            color: isActive
+                ? activeColor
+                : AppColors.border.withValues(alpha: 0.5),
             width: isActive ? 1.4 : 1,
           ),
         ),
@@ -8750,7 +10322,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
     );
   }
 
-  void _showExamScoreEditDialog(BuildContext context, String studentName, String matricule) {
+  void _showExamScoreEditDialog(
+    BuildContext context,
+    String studentName,
+    String matricule,
+  ) {
     final controller = TextEditingController(
       text: _customExamScores[matricule]?.toStringAsFixed(1) ?? '52.0',
     );
@@ -8762,7 +10338,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
           'Enter Exam Score ($studentName)',
-          style: const TextStyle(color: AppColors.onNavy, fontSize: 15, fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            color: AppColors.onNavy,
+            fontSize: 15,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -8775,14 +10355,21 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
             const SizedBox(height: 14),
             TextField(
               controller: controller,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              style: const TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              style: const TextStyle(
+                color: AppColors.onNavy,
+                fontWeight: FontWeight.bold,
+              ),
               decoration: InputDecoration(
                 filled: true,
                 fillColor: const Color(0xFF13204D),
                 labelText: 'Exam Score / 70',
                 labelStyle: const TextStyle(color: AppColors.gold),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
             ),
           ],
@@ -8790,7 +10377,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: AppColors.muted)),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: AppColors.muted),
+            ),
           ),
           ElevatedButton(
             onPressed: () {
@@ -8800,7 +10390,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('✓ Updated Exam mark for $studentName to ${parsed.toStringAsFixed(1)}/70.'),
+                    content: Text(
+                      '✓ Updated Exam mark for $studentName to ${parsed.toStringAsFixed(1)}/70.',
+                    ),
                     behavior: SnackBarBehavior.floating,
                   ),
                 );
@@ -8835,7 +10427,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
               children: [
                 const Text(
                   'Faculty Timetable — Week 7',
-                  style: TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: AppColors.onNavy,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close, color: AppColors.muted),
@@ -8877,7 +10473,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
               children: [
                 Text(
                   title,
-                  style: const TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    color: AppColors.onNavy,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close, color: AppColors.muted),
@@ -8918,7 +10518,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
               children: [
                 const Text(
                   'Grade Sheet Validation Report',
-                  style: TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: AppColors.onNavy,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close, color: AppColors.muted),
@@ -8930,12 +10534,12 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
             Text(
               divineHasExam
                   ? '✓ 41 entries meet Senate grading criteria (CA 30% + Exam 70%).\n'
-                    '! 1 student flagged for Resit (Marcelle O. Ndong - Score: 36.0%).\n'
-                    'Status: Ready for Examination Board submission.'
+                        '! 1 student flagged for Resit (Marcelle O. Ndong - Score: 36.0%).\n'
+                        'Status: Ready for Examination Board submission.'
                   : '✓ 40 entries meet Senate grading criteria (CA 30% + Exam 70%).\n'
-                    '⚠ 1 student has missing Exam score (Divine F. Ayuk).\n'
-                    '! 1 student flagged for Resit (Marcelle O. Ndong - Score: 36.0%).\n'
-                    'Status: Please enter Divine\'s Exam score to complete dispatch.',
+                        '⚠ 1 student has missing Exam score (Divine F. Ayuk).\n'
+                        '! 1 student flagged for Resit (Marcelle O. Ndong - Score: 36.0%).\n'
+                        'Status: Please enter Divine\'s Exam score to complete dispatch.',
               style: const TextStyle(color: AppColors.muted, height: 1.6),
             ),
             const SizedBox(height: 20),
@@ -8953,7 +10557,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
           'Submit Grades for Faculty Board Review',
-          style: TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: AppColors.onNavy,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         content: const Text(
           'This will seal the SW101 Continuous Assessment (30%) and Exam (70%) grade sheets and dispatch them to the Examination Board and Department Chair.\n\nAre you sure you want to proceed?',
@@ -8962,14 +10570,19 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: AppColors.muted)),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: AppColors.muted),
+            ),
           ),
           ElevatedButton(
             onPressed: () {
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text('✓ Grade sheet SW101 successfully submitted for Faculty Board review!'),
+                  content: Text(
+                    '✓ Grade sheet SW101 successfully submitted for Faculty Board review!',
+                  ),
                   behavior: SnackBarBehavior.floating,
                 ),
               );
@@ -9126,7 +10739,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
           children: [
             Builder(
               builder: (ctx) => IconButton(
-                icon: const Icon(Icons.menu_rounded, color: AppColors.onNavy, size: 24),
+                icon: const Icon(
+                  Icons.menu_rounded,
+                  color: AppColors.onNavy,
+                  size: 24,
+                ),
                 tooltip: 'Navigation Menu',
                 onPressed: () => Scaffold.of(ctx).openDrawer(),
                 padding: EdgeInsets.zero,
@@ -9148,11 +10765,8 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 child: Image.asset(
                   'assets/images/logo.png',
                   fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => const Icon(
-                    Icons.school,
-                    color: AppColors.gold,
-                    size: 20,
-                  ),
+                  errorBuilder: (context, error, stackTrace) =>
+                      const Icon(Icons.school, color: AppColors.gold, size: 20),
                 ),
               ),
             ),
@@ -9162,59 +10776,42 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Row(
-                    children: [
-                      const Text(
-                        'LIAH ACADEMY',
-                        style: TextStyle(
-                          color: AppColors.onNavy,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.4,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                        decoration: BoxDecoration(
-                          color: AppColors.gold.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(
-                            color: AppColors.gold.withValues(alpha: 0.5),
-                            width: 0.8,
-                          ),
-                        ),
-                        child: Text(
-                          roleName,
-                          style: const TextStyle(
-                            color: AppColors.gold,
-                            fontSize: 8.5,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 1),
                   const Text(
-                    '2026/2027 • S1 • REGISTRY',
+                    'LIAH ACADEMY',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.3,
+                      color: AppColors.onNavy,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.4,
+                    ),
+                  ),
+                  Text(
+                    '$roleName • 2026/2027 S1',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: AppColors.gold,
+                      fontSize: 8.5,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
               ),
             ),
             IconButton(
-              icon: const Icon(Icons.notifications_outlined, color: AppColors.onNavy, size: 22),
+              icon: const Icon(
+                Icons.notifications_outlined,
+                color: AppColors.onNavy,
+                size: 22,
+              ),
               onPressed: () {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('Notice: 4 tuition payments pending verification via MTN MoMo & UBA.'),
+                    content: Text(
+                      'Notice: 4 tuition payments pending verification via MTN MoMo & UBA.',
+                    ),
                     behavior: SnackBarBehavior.floating,
                   ),
                 );
@@ -9274,9 +10871,16 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   value: 'settings',
                   child: Row(
                     children: [
-                      Icon(Icons.settings_outlined, color: AppColors.gold, size: 18),
+                      Icon(
+                        Icons.settings_outlined,
+                        color: AppColors.gold,
+                        size: 18,
+                      ),
                       SizedBox(width: 8),
-                      Text('Settings & Preferences', style: TextStyle(color: AppColors.onNavy, fontSize: 13)),
+                      Text(
+                        'Settings & Preferences',
+                        style: TextStyle(color: AppColors.onNavy, fontSize: 13),
+                      ),
                     ],
                   ),
                 ),
@@ -9284,9 +10888,16 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   value: 'handbook',
                   child: Row(
                     children: [
-                      Icon(Icons.menu_book_outlined, color: AppColors.gold, size: 18),
+                      Icon(
+                        Icons.menu_book_outlined,
+                        color: AppColors.gold,
+                        size: 18,
+                      ),
                       SizedBox(width: 8),
-                      Text('Senate Academic Rules', style: TextStyle(color: AppColors.onNavy, fontSize: 13)),
+                      Text(
+                        'Senate Academic Rules',
+                        style: TextStyle(color: AppColors.onNavy, fontSize: 13),
+                      ),
                     ],
                   ),
                 ),
@@ -9296,7 +10907,13 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     children: [
                       Icon(Icons.logout, color: Color(0xFFF87171), size: 18),
                       SizedBox(width: 8),
-                      Text('Sign out', style: TextStyle(color: Color(0xFFF87171), fontWeight: FontWeight.bold)),
+                      Text(
+                        'Sign out',
+                        style: TextStyle(
+                          color: Color(0xFFF87171),
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -9378,11 +10995,16 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.gold.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.gold.withValues(alpha: 0.5)),
+                      border: Border.all(
+                        color: AppColors.gold.withValues(alpha: 0.5),
+                      ),
                     ),
                     child: Text(
                       'STATUS: ONLINE',
@@ -9493,7 +11115,8 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 _buildAdminActionCard(
                   icon: Icons.how_to_reg_outlined,
                   title: 'Admissions & Enrolment',
-                  description: 'Review pending applications and assign Cameroonian matricules.',
+                  description:
+                      'Review pending applications and assign Cameroonian matricules.',
                   onTap: () {
                     setState(() => _adminTabIndex = 1);
                   },
@@ -9502,14 +11125,16 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 _buildAdminActionCard(
                   icon: Icons.fact_check_outlined,
                   title: 'Grade Broadsheets (CA 30% / Exam 70%)',
-                  description: 'Audit faculty mark sheets and validate Senate pass thresholds.',
+                  description:
+                      'Audit faculty mark sheets and validate Senate pass thresholds.',
                   onTap: () => _showSenateBroadsheetDialog(context),
                   width: cardWidth,
                 ),
                 _buildAdminActionCard(
                   icon: Icons.verified_user_outlined,
                   title: 'Verify MoMo & Bank Deposits',
-                  description: 'Audit MTN MoMo, Orange Money, UBA & Afriland bank slips.',
+                  description:
+                      'Audit MTN MoMo, Orange Money, UBA & Afriland bank slips.',
                   onTap: () {
                     setState(() => _adminTabIndex = 2);
                   },
@@ -9518,7 +11143,8 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 _buildAdminActionCard(
                   icon: Icons.calendar_month_outlined,
                   title: 'Timetable & Hall Scheduling',
-                  description: 'Manage amphitheatre capacities, lab allocations and exam shifts.',
+                  description:
+                      'Manage amphitheatre capacities, lab allocations and exam shifts.',
                   onTap: () {
                     setState(() => _adminTabIndex = 3);
                   },
@@ -9527,7 +11153,8 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 _buildAdminActionCard(
                   icon: Icons.published_with_changes_outlined,
                   title: 'Session de Rattrapage',
-                  description: 'Generate list of candidates registered for Resit Examinations.',
+                  description:
+                      'Generate list of candidates registered for Resit Examinations.',
                   onTap: () => _showResitSessionDialog(context),
                   width: cardWidth,
                 ),
@@ -9535,7 +11162,8 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   _buildAdminActionCard(
                     icon: Icons.admin_panel_settings_outlined,
                     title: 'System Security & RBAC',
-                    description: 'Audit user roles, active tokens, and permission privileges.',
+                    description:
+                        'Audit user roles, active tokens, and permission privileges.',
                     onTap: () => _showSystemSecurityDialog(context),
                     width: cardWidth,
                   ),
@@ -9561,19 +11189,22 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
         _buildAdminNoticeCard(
           title: 'Continuous Assessment (CA 30%) Deadline',
           date: 'Nov 14, 2026',
-          detail: 'All course instructors must submit CA marks before the terminal exam board.',
+          detail:
+              'All course instructors must submit CA marks before the terminal exam board.',
           isUrgent: true,
         ),
         _buildAdminNoticeCard(
           title: 'Tuition Fee 2nd Installment Notice',
           date: 'Nov 20, 2026',
-          detail: 'Remind Level 100 & 200 students to complete fee clearance via MTN MoMo, Orange Money, or UBA.',
+          detail:
+              'Remind Level 100 & 200 students to complete fee clearance via MTN MoMo, Orange Money, or UBA.',
           isUrgent: false,
         ),
         _buildAdminNoticeCard(
           title: 'Amphitheatre 1 Audio-Visual Renovation',
           date: 'Oct 28, 2026',
-          detail: 'Amphi 1 will be reserved for maintenance on Saturday from 08:00 to 14:00.',
+          detail:
+              'Amphi 1 will be reserved for maintenance on Saturday from 08:00 to 14:00.',
           isUrgent: false,
         ),
         const SizedBox(height: 20),
@@ -9601,12 +11232,20 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                label,
-                style: const TextStyle(color: AppColors.muted, fontSize: 11, fontWeight: FontWeight.w600),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
+              const SizedBox(width: 6),
               Icon(icon, color: AppColors.gold, size: 18),
             ],
           ),
@@ -9664,7 +11303,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     child: Icon(icon, color: AppColors.gold, size: 18),
                   ),
                   const Spacer(),
-                  const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.muted, size: 13),
+                  const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    color: AppColors.muted,
+                    size: 13,
+                  ),
                 ],
               ),
               const SizedBox(height: 10),
@@ -9705,7 +11348,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
         color: const Color(0xFF13204D),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: isUrgent ? const Color(0xFFF87171).withValues(alpha: 0.5) : AppColors.border.withValues(alpha: 0.5),
+          color: isUrgent
+              ? const Color(0xFFF87171).withValues(alpha: 0.5)
+              : AppColors.border.withValues(alpha: 0.5),
         ),
       ),
       child: Row(
@@ -9736,14 +11381,21 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     ),
                     Text(
                       date,
-                      style: const TextStyle(color: AppColors.muted, fontSize: 10),
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 10,
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 3),
                 Text(
                   detail,
-                  style: const TextStyle(color: AppColors.muted, fontSize: 11, height: 1.35),
+                  style: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 11,
+                    height: 1.35,
+                  ),
                 ),
               ],
             ),
@@ -9876,8 +11528,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       children: [
         // Title & Search
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 10,
+          runSpacing: 8,
           children: [
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -9903,8 +11557,14 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.gold,
                 foregroundColor: AppColors.navyDeep,
-                textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                textStyle: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
               ),
             ),
           ],
@@ -9922,19 +11582,30 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
           child: TextField(
             style: const TextStyle(color: AppColors.onNavy, fontSize: 13),
             decoration: InputDecoration(
-              hintText: 'Search by student name or matricule (e.g. LIAH/24/SWE/0891)...',
+              hintText:
+                  'Search by student name or matricule (e.g. LIAH/24/SWE/0891)...',
               hintStyle: const TextStyle(color: AppColors.muted, fontSize: 12),
-              prefixIcon: const Icon(Icons.search, color: AppColors.gold, size: 20),
+              prefixIcon: const Icon(
+                Icons.search,
+                color: AppColors.gold,
+                size: 20,
+              ),
               suffixIcon: _adminDirectorySearchQuery.isNotEmpty
                   ? IconButton(
-                      icon: const Icon(Icons.clear, color: AppColors.muted, size: 16),
-                      onPressed: () => setState(() => _adminDirectorySearchQuery = ''),
+                      icon: const Icon(
+                        Icons.clear,
+                        color: AppColors.muted,
+                        size: 16,
+                      ),
+                      onPressed: () =>
+                          setState(() => _adminDirectorySearchQuery = ''),
                     )
                   : null,
               border: InputBorder.none,
               contentPadding: const EdgeInsets.symmetric(vertical: 12),
             ),
-            onChanged: (val) => setState(() => _adminDirectorySearchQuery = val),
+            onChanged: (val) =>
+                setState(() => _adminDirectorySearchQuery = val),
           ),
         ),
 
@@ -9959,9 +11630,12 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                   ),
                   side: BorderSide(
-                    color: isSelected ? AppColors.gold : AppColors.border.withValues(alpha: 0.6),
+                    color: isSelected
+                        ? AppColors.gold
+                        : AppColors.border.withValues(alpha: 0.6),
                   ),
-                  onSelected: (_) => setState(() => _adminDirectoryLevelFilter = idx),
+                  onSelected: (_) =>
+                      setState(() => _adminDirectoryLevelFilter = idx),
                 ),
               );
             }),
@@ -10043,7 +11717,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     const SizedBox(height: 1),
                     Text(
                       '${s.matricule} • ${s.level}',
-                      style: const TextStyle(color: AppColors.gold, fontSize: 10.5, fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                        color: AppColors.gold,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
@@ -10066,8 +11744,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
             ],
           ),
           const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 8,
+            runSpacing: 4,
             children: [
               Text(
                 s.program,
@@ -10087,7 +11767,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     ),
                     TextSpan(
                       text: ' (${s.standing})',
-                      style: const TextStyle(color: AppColors.gold, fontSize: 10.5),
+                      style: const TextStyle(
+                        color: AppColors.gold,
+                        fontSize: 10.5,
+                      ),
                     ),
                   ],
                 ),
@@ -10097,8 +11780,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
           const SizedBox(height: 8),
           const Divider(color: AppColors.border, height: 1),
           const SizedBox(height: 6),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 8,
+            runSpacing: 4,
             children: [
               Text(
                 'Tuition: ${s.feePaid.toStringAsFixed(0)} / ${s.feeTotal.toStringAsFixed(0)} FCFA',
@@ -10112,7 +11797,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   minimumSize: const Size(60, 24),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                child: const Text('View Record →', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                child: const Text(
+                  'View Record →',
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                ),
               ),
             ],
           ),
@@ -10142,10 +11830,14 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 InkWell(
-                  onTap: () => setState(() => _showBursaryVerificationScreen = false),
+                  onTap: () =>
+                      setState(() => _showBursaryVerificationScreen = false),
                   borderRadius: BorderRadius.circular(8),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFF13204D),
                       borderRadius: BorderRadius.circular(8),
@@ -10154,7 +11846,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.arrow_back_ios_new, size: 12, color: AppColors.gold),
+                        Icon(
+                          Icons.arrow_back_ios_new,
+                          size: 12,
+                          color: AppColors.gold,
+                        ),
                         SizedBox(width: 6),
                         Text(
                           'Treasury Operations',
@@ -10171,7 +11867,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.gold.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(4),
@@ -10286,7 +11985,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     ],
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.gold.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(8),
@@ -10388,7 +12090,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                       decoration: InputDecoration(
                         border: InputBorder.none,
                         hintText: 'Student matricule, teller ID, slip #...',
-                        hintStyle: TextStyle(color: AppColors.muted, fontSize: 11.5),
+                        hintStyle: TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 11.5,
+                        ),
                       ),
                     ),
                   ),
@@ -10417,7 +12122,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                         Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFEF4444),
                                 borderRadius: BorderRadius.circular(4),
@@ -10443,9 +12151,14 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                           ],
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFEF4444).withValues(alpha: 0.2),
+                            color: const Color(
+                              0xFFEF4444,
+                            ).withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(4),
                             border: Border.all(color: const Color(0xFFEF4444)),
                           ),
@@ -10479,7 +12192,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                             const SizedBox(height: 2),
                             const Text(
                               'LIAH-2024-SW0467 • B.Eng S.W. (Level 200)',
-                              style: TextStyle(color: AppColors.muted, fontSize: 11),
+                              style: TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 11,
+                              ),
                             ),
                           ],
                         ),
@@ -10496,7 +12212,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                             ),
                             Text(
                               'UBA - Commercial Ave Branch',
-                              style: TextStyle(color: AppColors.muted, fontSize: 10),
+                              style: TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 10,
+                              ),
                             ),
                           ],
                         ),
@@ -10520,7 +12239,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                             children: [
                               const Row(
                                 children: [
-                                  Icon(Icons.document_scanner, color: AppColors.gold, size: 14),
+                                  Icon(
+                                    Icons.document_scanner,
+                                    color: AppColors.gold,
+                                    size: 14,
+                                  ),
                                   SizedBox(width: 6),
                                   Text(
                                     'PHYSICAL SLIP OCR SCAN',
@@ -10533,11 +12256,16 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                                 ],
                               ),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 1.5,
+                                ),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFF152A20),
                                   borderRadius: BorderRadius.circular(4),
-                                  border: Border.all(color: const Color(0xFF4ADE80)),
+                                  border: Border.all(
+                                    color: const Color(0xFF4ADE80),
+                                  ),
                                 ),
                                 child: const Text(
                                   'VALIDATED',
@@ -10555,7 +12283,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                             'Slip No: UBA-CM-2026-99452 • Date: 18-OCT-2026\n'
                             'Cashier ID: 8821 • Stamp: TELLER STAMP #44 (Bamenda Commercial Ave)\n'
                             'Depositor: Clarisse M. Fong • Account: 10033 05200 120409',
-                            style: TextStyle(color: AppColors.muted, fontSize: 10.5, height: 1.4),
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 10.5,
+                              height: 1.4,
+                            ),
                           ),
                         ],
                       ),
@@ -10575,7 +12307,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                         children: [
                           const Row(
                             children: [
-                              Icon(Icons.check_circle, color: Color(0xFF4ADE80), size: 14),
+                              Icon(
+                                Icons.check_circle,
+                                color: Color(0xFF4ADE80),
+                                size: 14,
+                              ),
                               SizedBox(width: 6),
                               Text(
                                 '100% Core-Banking Match (Ref: UBA-99452)',
@@ -10593,7 +12329,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                             children: [
                               Text(
                                 'Student Fee Ledger Standing:',
-                                style: TextStyle(color: AppColors.muted, fontSize: 10),
+                                style: TextStyle(
+                                  color: AppColors.muted,
+                                  fontSize: 10,
+                                ),
                               ),
                               Text(
                                 '32% → 100% Complete Clearance',
@@ -10611,7 +12350,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                             child: const LinearProgressIndicator(
                               value: 1.0,
                               backgroundColor: AppColors.surface,
-                              valueColor: AlwaysStoppedAnimation(Color(0xFF4ADE80)),
+                              valueColor: AlwaysStoppedAnimation(
+                                Color(0xFF4ADE80),
+                              ),
                               minHeight: 5,
                             ),
                           ),
@@ -10630,18 +12371,28 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                               foregroundColor: const Color(0xFFF87171),
                               side: const BorderSide(color: Color(0xFFF87171)),
                               padding: const EdgeInsets.symmetric(vertical: 11),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                             ),
                             onPressed: () {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
-                                  content: Text('Slip flagged for manual review with UBA branch auditor.'),
+                                  content: Text(
+                                    'Slip flagged for manual review with UBA branch auditor.',
+                                  ),
                                   backgroundColor: Color(0xFF261517),
                                   behavior: SnackBarBehavior.floating,
                                 ),
                               );
                             },
-                            child: const Text('Flag / Reject', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                            child: const Text(
+                              'Flag / Reject',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -10652,7 +12403,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                               backgroundColor: AppColors.gold,
                               foregroundColor: AppColors.navyDeep,
                               padding: const EdgeInsets.symmetric(vertical: 11),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                             ),
                             onPressed: () {
                               setState(() {
@@ -10660,14 +12413,22 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                               });
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
-                                  content: Text('✓ Deposit UBA-CM-2026-99452 verified. Clarisse M. Fong exam hold released!'),
+                                  content: Text(
+                                    '✓ Deposit UBA-CM-2026-99452 verified. Clarisse M. Fong exam hold released!',
+                                  ),
                                   backgroundColor: Color(0xFF152A20),
                                   behavior: SnackBarBehavior.floating,
                                 ),
                               );
                             },
                             icon: const Icon(Icons.check, size: 16),
-                            label: const Text('Verify & Clear (250,000 XAF)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                            label: const Text(
+                              'Verify & Clear (250,000 XAF)',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
+                            ),
                           ),
                         ),
                       ],
@@ -10686,7 +12447,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.check_circle, color: Color(0xFF4ADE80), size: 24),
+                    const Icon(
+                      Icons.check_circle,
+                      color: Color(0xFF4ADE80),
+                      size: 24,
+                    ),
                     const SizedBox(width: 12),
                     const Expanded(
                       child: Column(
@@ -10703,14 +12468,20 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                           SizedBox(height: 2),
                           Text(
                             'Treasury seal BA01-FE22-BA applied. Exam clearance slip dispatched to Student Portal.',
-                            style: TextStyle(color: AppColors.muted, fontSize: 10.5),
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 10.5,
+                            ),
                           ),
                         ],
                       ),
                     ),
                     TextButton(
                       onPressed: () => setState(() => _clarisseCleared = false),
-                      child: const Text('Undo', style: TextStyle(color: AppColors.gold, fontSize: 11)),
+                      child: const Text(
+                        'Undo',
+                        style: TextStyle(color: AppColors.gold, fontSize: 11),
+                      ),
                     ),
                   ],
                 ),
@@ -10788,7 +12559,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   ),
                   Text(
                     'Bursar Seal: BA01-FE22-BA',
-                    style: TextStyle(color: AppColors.gold, fontSize: 9.5, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: AppColors.gold,
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
@@ -10836,19 +12611,29 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.gold,
                     foregroundColor: AppColors.navyDeep,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text('✓ 8 auto-matched bank slips batch-signed and sealed by Treasury.'),
+                        content: Text(
+                          '✓ 8 auto-matched bank slips batch-signed and sealed by Treasury.',
+                        ),
                         backgroundColor: Color(0xFF152A20),
                         behavior: SnackBarBehavior.floating,
                       ),
                     );
                   },
-                  child: const Text('Batch Sign (8)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                  child: const Text(
+                    'Batch Sign (8)',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                  ),
                 ),
               ],
             ),
@@ -10878,7 +12663,14 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(title, style: const TextStyle(color: AppColors.muted, fontSize: 9.5, fontWeight: FontWeight.bold)),
+              Text(
+                title,
+                style: const TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               Icon(icon, color: accentColor, size: 14),
             ],
           ),
@@ -10967,12 +12759,22 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     if (isWarning) ...[
                       const SizedBox(width: 6),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 1,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFFEF4444).withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(3),
                         ),
-                        child: const Text('Mismatch', style: TextStyle(color: Color(0xFFF87171), fontSize: 8.5, fontWeight: FontWeight.bold)),
+                        child: const Text(
+                          'Mismatch',
+                          style: TextStyle(
+                            color: Color(0xFFF87171),
+                            fontSize: 8.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
                     ],
                   ],
@@ -10986,7 +12788,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   const SizedBox(height: 2),
                   Text(
                     '⚠ $warningMessage',
-                    style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 9.5, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                      color: Color(0xFFFBBF24),
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ],
@@ -11005,14 +12811,32 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
               ),
               const SizedBox(height: 4),
               isCleared
-                  ? const Text('✓ Cleared', style: TextStyle(color: Color(0xFF4ADE80), fontSize: 11, fontWeight: FontWeight.bold))
+                  ? const Text(
+                      '✓ Cleared',
+                      style: TextStyle(
+                        color: Color(0xFF4ADE80),
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    )
                   : OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: isWarning ? const Color(0xFFFBBF24) : AppColors.gold,
-                        side: BorderSide(color: isWarning ? const Color(0xFFFBBF24) : AppColors.gold),
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        foregroundColor: isWarning
+                            ? const Color(0xFFFBBF24)
+                            : AppColors.gold,
+                        side: BorderSide(
+                          color: isWarning
+                              ? const Color(0xFFFBBF24)
+                              : AppColors.gold,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         minimumSize: const Size(60, 24),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6),
+                        ),
                       ),
                       onPressed: () {
                         setState(() {
@@ -11025,7 +12849,13 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                           ),
                         );
                       },
-                      child: Text(actionLabel, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+                      child: Text(
+                        actionLabel,
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
             ],
           ),
@@ -11103,8 +12933,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 10,
+          runSpacing: 8,
           children: [
             const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -11119,7 +12951,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 ),
                 Text(
                   'Cameroon Currency (FCFA) • Academic Year 2026/2027',
-                  style: TextStyle(color: AppColors.gold, fontSize: 11, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: AppColors.gold,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
             ),
@@ -11130,8 +12966,14 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.gold,
                 foregroundColor: AppColors.navyDeep,
-                textStyle: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                textStyle: const TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.bold,
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
               ),
             ),
           ],
@@ -11146,53 +12988,94 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppColors.gold, width: 1.2),
           ),
-          child: Row(
-            children: [
-              Container(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final auditIcon = Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: AppColors.gold.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.verified_outlined, color: AppColors.gold, size: 24),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _clarisseCleared
-                          ? 'Bursary Audit Desk • 13 Slips Pending'
-                          : 'Bursary Audit Desk • 14 Slips Pending',
-                      style: const TextStyle(
-                        color: AppColors.onNavy,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13.5,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      _clarisseCleared
-                          ? '3,200,000 XAF awaiting teller validation • 29 Slips Cleared Today'
-                          : '3,450,000 XAF awaiting teller validation (UBA & Afriland)',
-                      style: const TextStyle(color: AppColors.muted, fontSize: 11),
-                    ),
-                  ],
+                child: const Icon(
+                  Icons.verified_outlined,
+                  color: AppColors.gold,
+                  size: 24,
                 ),
-              ),
-              ElevatedButton.icon(
+              );
+              final auditSummary = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _clarisseCleared
+                        ? 'Bursary Audit Desk • 13 Slips Pending'
+                        : 'Bursary Audit Desk • 14 Slips Pending',
+                    style: const TextStyle(
+                      color: AppColors.onNavy,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13.5,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    _clarisseCleared
+                        ? '3,200,000 XAF awaiting teller validation • 29 Slips Cleared Today'
+                        : '3,450,000 XAF awaiting teller validation (UBA & Afriland)',
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              );
+              final openDeskButton = ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.gold,
                   foregroundColor: AppColors.navyDeep,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
-                onPressed: () => setState(() => _showBursaryVerificationScreen = true),
+                onPressed: () =>
+                    setState(() => _showBursaryVerificationScreen = true),
                 icon: const Icon(Icons.open_in_new, size: 14),
-                label: const Text('Open Desk', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-              ),
-            ],
+                label: const Text(
+                  'Open Desk',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                ),
+              );
+
+              if (constraints.maxWidth < 480) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        auditIcon,
+                        const SizedBox(width: 12),
+                        Expanded(child: auditSummary),
+                      ],
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: openDeskButton,
+                    ),
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  auditIcon,
+                  const SizedBox(width: 12),
+                  Expanded(child: auditSummary),
+                  openDeskButton,
+                ],
+              );
+            },
           ),
         ),
 
@@ -11209,9 +13092,23 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('TOTAL TUITION EXPECTED', style: TextStyle(color: AppColors.muted, fontSize: 10.5, fontWeight: FontWeight.bold)),
+              const Text(
+                'TOTAL TUITION EXPECTED',
+                style: TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               const SizedBox(height: 4),
-              const Text('640,000,000 FCFA', style: TextStyle(color: AppColors.onNavy, fontSize: 24, fontWeight: FontWeight.w800)),
+              const Text(
+                '640,000,000 FCFA',
+                style: TextStyle(
+                  color: AppColors.onNavy,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
               const SizedBox(height: 12),
               ClipRRect(
                 borderRadius: BorderRadius.circular(6),
@@ -11223,11 +13120,27 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                 ),
               ),
               const SizedBox(height: 10),
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              const Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 8,
+                runSpacing: 4,
                 children: [
-                  Text('Collected: 553,200,000 FCFA (86.4%)', style: TextStyle(color: Color(0xFF4ADE80), fontSize: 11, fontWeight: FontWeight.bold)),
-                  Text('Outstanding: 86,800,000 FCFA', style: TextStyle(color: Color(0xFFFBBF24), fontSize: 11, fontWeight: FontWeight.w600)),
+                  Text(
+                    'Collected: 553,200,000 FCFA (86.4%)',
+                    style: TextStyle(
+                      color: Color(0xFF4ADE80),
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    'Outstanding: 86,800,000 FCFA',
+                    style: TextStyle(
+                      color: Color(0xFFFBBF24),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ],
               ),
             ],
@@ -11239,18 +13152,33 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
         // Channels Breakdown
         const Text(
           'PAYMENT GATEWAYS IN CAMEROON',
-          style: TextStyle(color: AppColors.muted, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.8),
+          style: TextStyle(
+            color: AppColors.muted,
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 0.8,
+          ),
         ),
         const SizedBox(height: 10),
 
         Row(
           children: [
             Expanded(
-              child: _buildGatewayBox('MTN MoMo', '198.4M FCFA', Icons.phone_android, const Color(0xFFFBBF24)),
+              child: _buildGatewayBox(
+                'MTN MoMo',
+                '198.4M FCFA',
+                Icons.phone_android,
+                const Color(0xFFFBBF24),
+              ),
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: _buildGatewayBox('Orange Money', '162.1M FCFA', Icons.smartphone, const Color(0xFFF97316)),
+              child: _buildGatewayBox(
+                'Orange Money',
+                '162.1M FCFA',
+                Icons.smartphone,
+                const Color(0xFFF97316),
+              ),
             ),
           ],
         ),
@@ -11258,11 +13186,21 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
         Row(
           children: [
             Expanded(
-              child: _buildGatewayBox('UBA Cameroon', '120.5M FCFA', Icons.account_balance, const Color(0xFFEF4444)),
+              child: _buildGatewayBox(
+                'UBA Cameroon',
+                '120.5M FCFA',
+                Icons.account_balance,
+                const Color(0xFFEF4444),
+              ),
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: _buildGatewayBox('Afriland Bank', '72.2M FCFA', Icons.account_balance_wallet, const Color(0xFF3B82F6)),
+              child: _buildGatewayBox(
+                'Afriland Bank',
+                '72.2M FCFA',
+                Icons.account_balance_wallet,
+                const Color(0xFF3B82F6),
+              ),
             ),
           ],
         ),
@@ -11272,7 +13210,12 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
         // Transaction Ledger
         const Text(
           'RECENT CLEARANCE TRANSACTIONS',
-          style: TextStyle(color: AppColors.muted, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.8),
+          style: TextStyle(
+            color: AppColors.muted,
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 0.8,
+          ),
         ),
         const SizedBox(height: 10),
 
@@ -11282,7 +13225,12 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
     );
   }
 
-  Widget _buildGatewayBox(String name, String amount, IconData icon, Color iconColor) {
+  Widget _buildGatewayBox(
+    String name,
+    String amount,
+    IconData icon,
+    Color iconColor,
+  ) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -11298,8 +13246,18 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name, style: const TextStyle(color: AppColors.onNavy, fontSize: 11, fontWeight: FontWeight.bold)),
-                Text(amount, style: const TextStyle(color: AppColors.muted, fontSize: 10)),
+                Text(
+                  name,
+                  style: const TextStyle(
+                    color: AppColors.onNavy,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  amount,
+                  style: const TextStyle(color: AppColors.muted, fontSize: 10),
+                ),
               ],
             ),
           ),
@@ -11324,12 +13282,18 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: isCleared ? const Color(0xFF152A20) : const Color(0xFF33200D),
+              color: isCleared
+                  ? const Color(0xFF152A20)
+                  : const Color(0xFF33200D),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(
-              isCleared ? Icons.check_circle_outline : Icons.pending_actions_outlined,
-              color: isCleared ? const Color(0xFF4ADE80) : const Color(0xFFFBBF24),
+              isCleared
+                  ? Icons.check_circle_outline
+                  : Icons.pending_actions_outlined,
+              color: isCleared
+                  ? const Color(0xFF4ADE80)
+                  : const Color(0xFFFBBF24),
               size: 18,
             ),
           ),
@@ -11338,30 +13302,48 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
                     Text(
                       tx.studentName,
-                      style: const TextStyle(color: AppColors.onNavy, fontSize: 12.5, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        color: AppColors.onNavy,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     Text(
                       '${tx.amount.toStringAsFixed(0)} FCFA',
-                      style: const TextStyle(color: AppColors.gold, fontSize: 12.5, fontWeight: FontWeight.w800),
+                      style: const TextStyle(
+                        color: AppColors.gold,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 2),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
                     Text(
                       '${tx.channel} • ${tx.txId}',
-                      style: const TextStyle(color: AppColors.muted, fontSize: 10),
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 10,
+                      ),
                     ),
                     Text(
                       tx.date,
-                      style: const TextStyle(color: AppColors.muted, fontSize: 10),
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 10,
+                      ),
                     ),
                   ],
                 ),
@@ -11379,20 +13361,75 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
 
   Widget _buildAdminTimetableTab(DashboardData data) {
     final venues = [
-      ('Amphitheatre 1', 'Main Academic Complex', 'Capacity: 350 seats', Icons.corporate_fare),
-      ('Amphitheatre 2', 'Science & Tech Wing', 'Capacity: 250 seats', Icons.school),
-      ('Hall B-104', 'Engineering Complex', 'Capacity: 120 seats', Icons.meeting_room),
-      ('Computing Lab 1', 'ICT Innovation Centre', '60 Workstations', Icons.computer),
+      (
+        'Amphitheatre 1',
+        'Main Academic Complex',
+        'Capacity: 350 seats',
+        Icons.corporate_fare,
+      ),
+      (
+        'Amphitheatre 2',
+        'Science & Tech Wing',
+        'Capacity: 250 seats',
+        Icons.school,
+      ),
+      (
+        'Hall B-104',
+        'Engineering Complex',
+        'Capacity: 120 seats',
+        Icons.meeting_room,
+      ),
+      (
+        'Computing Lab 1',
+        'ICT Innovation Centre',
+        '60 Workstations',
+        Icons.computer,
+      ),
     ];
 
     final schedule = [
-      ('Monday 08:00 - 10:00', 'SWE101 - Introduction to Programming', 'Amphitheatre 1', 'Level 100 (Year 1)'),
-      ('Monday 10:30 - 12:30', 'SWE201 - Data Structures & Algorithms', 'Hall B-104', 'Level 200 (Year 2)'),
-      ('Tuesday 08:00 - 10:00', 'SWE203 - Object Oriented Design', 'Computing Lab 1', 'Level 200 (Year 2)'),
-      ('Tuesday 14:00 - 16:00', 'CEF205 - Computer Architecture', 'Amphitheatre 2', 'Level 200 (Year 2)'),
-      ('Wednesday 09:00 - 11:00', 'MAT201 - Discrete Mathematics', 'Amphitheatre 1', 'Level 200 (Year 2)'),
-      ('Thursday 10:00 - 12:00', 'ICT207 - Web Technologies & APIs', 'Computing Lab 1', 'Level 200 (Year 2)'),
-      ('Friday 08:00 - 10:00', 'LAW204 - Cyber Law & Professional Ethics', 'Amphitheatre 2', 'Level 200 (Year 2)'),
+      (
+        'Monday 08:00 - 10:00',
+        'SWE101 - Introduction to Programming',
+        'Amphitheatre 1',
+        'Level 100 (Year 1)',
+      ),
+      (
+        'Monday 10:30 - 12:30',
+        'SWE201 - Data Structures & Algorithms',
+        'Hall B-104',
+        'Level 200 (Year 2)',
+      ),
+      (
+        'Tuesday 08:00 - 10:00',
+        'SWE203 - Object Oriented Design',
+        'Computing Lab 1',
+        'Level 200 (Year 2)',
+      ),
+      (
+        'Tuesday 14:00 - 16:00',
+        'CEF205 - Computer Architecture',
+        'Amphitheatre 2',
+        'Level 200 (Year 2)',
+      ),
+      (
+        'Wednesday 09:00 - 11:00',
+        'MAT201 - Discrete Mathematics',
+        'Amphitheatre 1',
+        'Level 200 (Year 2)',
+      ),
+      (
+        'Thursday 10:00 - 12:00',
+        'ICT207 - Web Technologies & APIs',
+        'Computing Lab 1',
+        'Level 200 (Year 2)',
+      ),
+      (
+        'Friday 08:00 - 10:00',
+        'LAW204 - Cyber Law & Professional Ethics',
+        'Amphitheatre 2',
+        'Level 200 (Year 2)',
+      ),
     ];
 
     return ListView(
@@ -11408,14 +13445,23 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
         ),
         const Text(
           'Lecture Hall Allocations & Examination Shifts • Semester 1',
-          style: TextStyle(color: AppColors.gold, fontSize: 11, fontWeight: FontWeight.w600),
+          style: TextStyle(
+            color: AppColors.gold,
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+          ),
         ),
 
         const SizedBox(height: 16),
 
         const Text(
           'CAMPUS VENUE ALLOCATION',
-          style: TextStyle(color: AppColors.muted, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.8),
+          style: TextStyle(
+            color: AppColors.muted,
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 0.8,
+          ),
         ),
         const SizedBox(height: 10),
 
@@ -11435,7 +13481,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                   decoration: BoxDecoration(
                     color: const Color(0xFF13204D),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
+                    border: Border.all(
+                      color: AppColors.border.withValues(alpha: 0.5),
+                    ),
                   ),
                   child: Row(
                     children: [
@@ -11453,8 +13501,21 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(v.$1, style: const TextStyle(color: AppColors.onNavy, fontSize: 12.5, fontWeight: FontWeight.bold)),
-                            Text('${v.$2} • ${v.$3}', style: const TextStyle(color: AppColors.muted, fontSize: 10)),
+                            Text(
+                              v.$1,
+                              style: const TextStyle(
+                                color: AppColors.onNavy,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              '${v.$2} • ${v.$3}',
+                              style: const TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 10,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -11470,7 +13531,12 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
 
         const Text(
           'SEMESTER 1 MASTER LECTURE SCHEDULE',
-          style: TextStyle(color: AppColors.muted, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.8),
+          style: TextStyle(
+            color: AppColors.muted,
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 0.8,
+          ),
         ),
         const SizedBox(height: 10),
 
@@ -11481,7 +13547,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
             decoration: BoxDecoration(
               color: const Color(0xFF13204D),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
+              border: Border.all(
+                color: AppColors.border.withValues(alpha: 0.5),
+              ),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -11494,22 +13562,41 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
                     children: [
                       Text(
                         s.$2,
-                        style: const TextStyle(color: AppColors.onNavy, fontSize: 13, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                          color: AppColors.onNavy,
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       const SizedBox(height: 3),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: 8,
+                        runSpacing: 4,
                         children: [
-                          Text('${s.$1} • ${s.$3}', style: const TextStyle(color: AppColors.muted, fontSize: 11)),
+                          Text(
+                            '${s.$1} • ${s.$3}',
+                            style: const TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 11,
+                            ),
+                          ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 1.5,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.gold.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
                               s.$4,
-                              style: const TextStyle(color: AppColors.gold, fontSize: 9.5, fontWeight: FontWeight.bold),
+                              style: const TextStyle(
+                                color: AppColors.gold,
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ],
@@ -11538,7 +13625,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
           'Senate Examination Broadsheet Audit',
-          style: TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: AppColors.onNavy,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         content: const Text(
           'All Level 100 & Level 200 courses are computed using the Cameroon Senate standard:\n\n'
@@ -11567,7 +13658,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
           'Session de Rattrapage (Resit Schedule)',
-          style: TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: AppColors.onNavy,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         content: const Text(
           'The Catch-up / Resit session is scheduled for February 2027 following the first semester examinations board.\n\n'
@@ -11577,7 +13672,10 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Dismiss', style: TextStyle(color: AppColors.gold)),
+            child: const Text(
+              'Dismiss',
+              style: TextStyle(color: AppColors.gold),
+            ),
           ),
         ],
       ),
@@ -11592,7 +13690,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
           'Super Admin Security Audit',
-          style: TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: AppColors.onNavy,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         content: const Text(
           '✓ Database Row-Level Security (RLS) is Active.\n'
@@ -11603,14 +13705,23 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
         ),
         actions: [
           TextButton.icon(
-            icon: const Icon(Icons.shield_outlined, size: 16, color: AppColors.gold),
-            label: const Text('View Role Matrix', style: TextStyle(color: AppColors.gold)),
+            icon: const Icon(
+              Icons.shield_outlined,
+              size: 16,
+              color: AppColors.gold,
+            ),
+            label: const Text(
+              'View Role Matrix',
+              style: TextStyle(color: AppColors.gold),
+            ),
             onPressed: () {
               Navigator.pop(ctx);
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => const RolePermissionMatrixPage(initialRole: DashboardRole.superAdmin),
+                  builder: (_) => const RolePermissionMatrixPage(
+                    initialRole: DashboardRole.superAdmin,
+                  ),
                 ),
               );
             },
@@ -11632,7 +13743,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
           'Enrol New Student',
-          style: TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: AppColors.onNavy,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         content: const Text(
           'To enrol a student and assign an official matricule (e.g. LIAH/24/SWE/xxxx), register the applicant through the official Cameroon admissions portal or run the database migration script.',
@@ -11666,7 +13781,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
               children: [
                 Text(
                   s.name,
-                  style: const TextStyle(color: AppColors.onNavy, fontSize: 17, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    color: AppColors.onNavy,
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close, color: AppColors.muted),
@@ -11677,7 +13796,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
             const SizedBox(height: 6),
             Text(
               '${s.matricule} • ${s.level} • ${s.program}',
-              style: const TextStyle(color: AppColors.gold, fontSize: 11.5, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                color: AppColors.gold,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: 14),
             Text(
@@ -11685,7 +13808,11 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
               '• Fee Status: ${s.feeStatus} (${s.feePaid.toStringAsFixed(0)} / ${s.feeTotal.toStringAsFixed(0)} FCFA)\n'
               '• Enrolled Modules: SWE201, SWE203, CEF205, ICT207, MAT201, ENG202\n'
               '• Campus: Cameroon Main Campus (Yaoundé / Douala)',
-              style: const TextStyle(color: AppColors.muted, fontSize: 12.5, height: 1.6),
+              style: const TextStyle(
+                color: AppColors.muted,
+                fontSize: 12.5,
+                height: 1.6,
+              ),
             ),
             const SizedBox(height: 20),
           ],
@@ -11697,7 +13824,9 @@ SEAL CODE:         SENATE-SWE201-2026-VANCE
   void _showAuditReportDownloadDialog(BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('✓ Official 2026/2027 Tuition Ledger exported successfully (FCFA).'),
+        content: Text(
+          '✓ Official 2026/2027 Tuition Ledger exported successfully (FCFA).',
+        ),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -11816,7 +13945,6 @@ class _FacultyStudentGradeModel {
 }
 
 class _DashboardLoadError extends StatelessWidget {
-
   const _DashboardLoadError({required this.onRetry});
 
   final VoidCallback onRetry;

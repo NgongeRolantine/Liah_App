@@ -9,7 +9,7 @@ class StudentAcademicsPage extends StatefulWidget {
     this.academicYear = '2026/2027',
     this.program = 'B.Eng. Software Engineering',
     this.level = 'Level 200 (Year 2)',
-    this.cohort = 'Cohort 2024/2025',
+    this.cohort = '2024/2025 Intake',
   });
 
   final String academicYear;
@@ -136,7 +136,10 @@ class _StudentAcademicsPageState extends State<StudentAcademicsPage> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.navy,
                       borderRadius: BorderRadius.circular(6),
@@ -144,18 +147,29 @@ class _StudentAcademicsPageState extends State<StudentAcademicsPage> {
                     ),
                     child: Text(
                       course['code'],
-                      style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 13),
+                      style: const TextStyle(
+                        color: AppColors.gold,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFF0F5132),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
                       course['status'],
-                      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],
@@ -163,14 +177,30 @@ class _StudentAcademicsPageState extends State<StudentAcademicsPage> {
               const SizedBox(height: 12),
               Text(
                 course['title'],
-                style: const TextStyle(color: AppColors.onNavy, fontSize: 17, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  color: AppColors.onNavy,
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 16),
-              _buildDetailItem('Assigned Lecturer', course['lecturer'], Icons.person_outline),
+              _buildDetailItem(
+                'Assigned Lecturer',
+                course['lecturer'],
+                Icons.person_outline,
+              ),
               const SizedBox(height: 8),
-              _buildDetailItem('Credit Allocation', '${course['credits']} Credit Units (MINESUP Standard)', Icons.stars_outlined),
+              _buildDetailItem(
+                'Credit Allocation',
+                '${course['credits']} Credit Units (MINESUP Standard)',
+                Icons.stars_outlined,
+              ),
               const SizedBox(height: 8),
-              _buildDetailItem('Lecture Schedule', course['schedule'], Icons.schedule_outlined),
+              _buildDetailItem(
+                'Lecture Schedule',
+                course['schedule'],
+                Icons.schedule_outlined,
+              ),
               const SizedBox(height: 20),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
@@ -178,7 +208,13 @@ class _StudentAcademicsPageState extends State<StudentAcademicsPage> {
                   minimumSize: const Size.fromHeight(44),
                 ),
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Close', style: TextStyle(color: AppColors.navyDeep, fontWeight: FontWeight.bold)),
+                child: const Text(
+                  'Close',
+                  style: TextStyle(
+                    color: AppColors.navyDeep,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           ),
@@ -197,8 +233,18 @@ class _StudentAcademicsPageState extends State<StudentAcademicsPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: const TextStyle(color: AppColors.muted, fontSize: 11)),
-              Text(value, style: const TextStyle(color: AppColors.onNavy, fontSize: 13, fontWeight: FontWeight.w600)),
+              Text(
+                label,
+                style: const TextStyle(color: AppColors.muted, fontSize: 11),
+              ),
+              Text(
+                value,
+                style: const TextStyle(
+                  color: AppColors.onNavy,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ],
           ),
         ),
@@ -208,25 +254,46 @@ class _StudentAcademicsPageState extends State<StudentAcademicsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final activeCourses = _selectedSemesterIndex == 0 ? _semester1Courses : _semester2Courses;
-    final totalCredits = activeCourses.fold<int>(0, (sum, c) => sum + (c['credits'] as int));
+    final activeCourses = _selectedSemesterIndex == 0
+        ? _semester1Courses
+        : _semester2Courses;
+    final totalCredits = activeCourses.fold<int>(
+      0,
+      (sum, c) => sum + (c['credits'] as int),
+    );
 
     return Scaffold(
       backgroundColor: AppColors.navy,
       appBar: AppBar(
         backgroundColor: AppColors.navy,
         elevation: 0,
-        title: const Text('Academics & Courses', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+        title: const Text(
+          'Academics & Courses',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+        ),
         actions: [
           TextButton.icon(
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const CourseRegistrationPage()),
+                MaterialPageRoute(
+                  builder: (_) => const CourseRegistrationPage(),
+                ),
               );
             },
-            icon: const Icon(Icons.add_circle_outline, size: 16, color: AppColors.gold),
-            label: const Text('Register', style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 13)),
+            icon: const Icon(
+              Icons.add_circle_outline,
+              size: 16,
+              color: AppColors.gold,
+            ),
+            label: const Text(
+              'Register',
+              style: TextStyle(
+                color: AppColors.gold,
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+              ),
+            ),
           ),
         ],
       ),
@@ -247,25 +314,48 @@ class _StudentAcademicsPageState extends State<StudentAcademicsPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 6,
                       children: [
-                        Text(widget.program, style: const TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold, fontSize: 15)),
+                        Text(
+                          widget.program,
+                          style: const TextStyle(
+                            color: AppColors.onNavy,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                          ),
+                        ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.navy,
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(color: AppColors.gold),
                           ),
-                          child: Text(widget.academicYear, style: const TextStyle(color: AppColors.gold, fontSize: 11, fontWeight: FontWeight.bold)),
+                          child: Text(
+                            widget.academicYear,
+                            style: const TextStyle(
+                              color: AppColors.gold,
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 6),
                     Text(
                       '${widget.level} • ${widget.cohort}',
-                      style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 12,
+                      ),
                     ),
                   ],
                 ),
@@ -288,14 +378,18 @@ class _StudentAcademicsPageState extends State<StudentAcademicsPage> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           decoration: BoxDecoration(
-                            color: _selectedSemesterIndex == 0 ? AppColors.gold : Colors.transparent,
+                            color: _selectedSemesterIndex == 0
+                                ? AppColors.gold
+                                : Colors.transparent,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           alignment: Alignment.center,
                           child: Text(
                             'First Semester',
                             style: TextStyle(
-                              color: _selectedSemesterIndex == 0 ? AppColors.navyDeep : AppColors.muted,
+                              color: _selectedSemesterIndex == 0
+                                  ? AppColors.navyDeep
+                                  : AppColors.muted,
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
                             ),
@@ -310,14 +404,18 @@ class _StudentAcademicsPageState extends State<StudentAcademicsPage> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           decoration: BoxDecoration(
-                            color: _selectedSemesterIndex == 1 ? AppColors.gold : Colors.transparent,
+                            color: _selectedSemesterIndex == 1
+                                ? AppColors.gold
+                                : Colors.transparent,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           alignment: Alignment.center,
                           child: Text(
                             'Second Semester',
                             style: TextStyle(
-                              color: _selectedSemesterIndex == 1 ? AppColors.navyDeep : AppColors.muted,
+                              color: _selectedSemesterIndex == 1
+                                  ? AppColors.navyDeep
+                                  : AppColors.muted,
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
                             ),
@@ -332,34 +430,56 @@ class _StudentAcademicsPageState extends State<StudentAcademicsPage> {
 
               // 3. Registered-Course Count and Credits Summary Banner
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: AppColors.border),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 6,
                   children: [
                     Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.school, color: AppColors.gold, size: 18),
+                        const Icon(
+                          Icons.school,
+                          color: AppColors.gold,
+                          size: 18,
+                        ),
                         const SizedBox(width: 8),
                         Text(
                           '${activeCourses.length} Registered Courses',
-                          style: const TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold, fontSize: 13),
+                          style: const TextStyle(
+                            color: AppColors.onNavy,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
                         ),
                       ],
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.goldTint,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         '$totalCredits Total Credits',
-                        style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 12),
+                        style: const TextStyle(
+                          color: AppColors.gold,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                   ],
@@ -381,33 +501,64 @@ class _StudentAcademicsPageState extends State<StudentAcademicsPage> {
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: AppColors.border),
                     ),
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                      leading: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: AppColors.navy,
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: AppColors.border),
+                    child: Material(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(10),
+                      clipBehavior: Clip.antiAlias,
+                      child: ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 6,
                         ),
-                        child: Text(
-                          course['code'],
-                          style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 12),
+                        leading: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.navy,
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          child: Text(
+                            course['code'],
+                            style: const TextStyle(
+                              color: AppColors.gold,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
+                          ),
                         ),
+                        title: Text(
+                          course['title'],
+                          style: const TextStyle(
+                            color: AppColors.onNavy,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                        ),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: 3),
+                            Text(
+                              '${course['lecturer']} • ${course['credits']} cr',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 11.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                        trailing: const Icon(
+                          Icons.arrow_forward_ios,
+                          size: 14,
+                          color: AppColors.muted,
+                        ),
+                        onTap: () => _showCourseDetailModal(course),
                       ),
-                      title: Text(
-                        course['title'],
-                        style: const TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold, fontSize: 13),
-                      ),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const SizedBox(height: 3),
-                          Text('${course['lecturer']} • ${course['credits']} cr', style: const TextStyle(color: AppColors.muted, fontSize: 11.5)),
-                        ],
-                      ),
-                      trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.muted),
-                      onTap: () => _showCourseDetailModal(course),
                     ),
                   );
                 },

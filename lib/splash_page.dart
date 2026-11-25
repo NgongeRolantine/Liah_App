@@ -8,11 +8,7 @@ import 'login_page.dart';
 import 'session_store.dart';
 
 class SplashPage extends StatefulWidget {
-  const SplashPage({
-    super.key,
-    this.sessionStore,
-    this.supabaseClient,
-  });
+  const SplashPage({super.key, this.sessionStore, this.supabaseClient});
 
   final SessionStore? sessionStore;
   final SupabaseClient? supabaseClient;
@@ -167,7 +163,8 @@ class _SplashPageState extends State<SplashPage> {
         }
       } catch (_) {}
 
-      fullName ??= currentUser.userMetadata?['full_name']?.toString() ??
+      fullName ??=
+          currentUser.userMetadata?['full_name']?.toString() ??
           currentUser.email?.split('@').first;
 
       // Update local storage cache now that server verified it
@@ -202,9 +199,7 @@ class _SplashPageState extends State<SplashPage> {
   void _navigateToLogin() {
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (_) => LoginPage(sessionStore: _store),
-      ),
+      MaterialPageRoute(builder: (_) => LoginPage(sessionStore: _store)),
     );
   }
 
@@ -249,7 +244,7 @@ class _SplashPageState extends State<SplashPage> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 32),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -317,10 +312,7 @@ class _SplashPageState extends State<SplashPage> {
                   const SizedBox(height: 16),
                   const Text(
                     'Restoring session & verifying access...',
-                    style: TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: AppColors.muted, fontSize: 12),
                   ),
                 ] else if (_errorMessage != null) ...[
                   // Recoverable Error Container
@@ -367,8 +359,9 @@ class _SplashPageState extends State<SplashPage> {
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.gold,
                                   foregroundColor: AppColors.navyDeep,
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 11),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 11,
+                                  ),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(8),
                                   ),
@@ -390,9 +383,11 @@ class _SplashPageState extends State<SplashPage> {
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: AppColors.onNavy,
                                   side: const BorderSide(
-                                      color: AppColors.border),
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 11),
+                                    color: AppColors.border,
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 11,
+                                  ),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(8),
                                   ),

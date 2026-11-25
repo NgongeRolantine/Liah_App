@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
@@ -18,11 +20,13 @@ class StudentDashboardPage extends StatefulWidget {
     this.data,
     this.onRefresh,
     this.onSignOut,
+    this.profilePhotoBytes,
   });
 
   final DashboardData? data;
   final Future<void> Function()? onRefresh;
   final VoidCallback? onSignOut;
+  final Uint8List? profilePhotoBytes;
 
   @override
   State<StudentDashboardPage> createState() => _StudentDashboardPageState();
@@ -81,8 +85,11 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
             const SizedBox(height: 20),
 
             // 5. Quick Actions Grid (All modules reachable)
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
               children: [
                 const Text(
                   'QUICK ACTIONS & SERVICES',
@@ -95,7 +102,10 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                 ),
                 TextButton(
                   onPressed: () => _openMoreMenu(context),
-                  child: const Text('More Options', style: TextStyle(color: AppColors.muted, fontSize: 11.5)),
+                  child: const Text(
+                    'More Options',
+                    style: TextStyle(color: AppColors.muted, fontSize: 11.5),
+                  ),
                 ),
               ],
             ),
@@ -104,8 +114,11 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
             const SizedBox(height: 20),
 
             // 6. Institutional Announcements Preview
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
               children: [
                 const Text(
                   'ACADEMIC ANNOUNCEMENTS',
@@ -120,10 +133,15 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => const StudentAnnouncementsPage()),
+                      MaterialPageRoute(
+                        builder: (_) => const StudentAnnouncementsPage(),
+                      ),
                     );
                   },
-                  child: const Text('View All', style: TextStyle(color: AppColors.gold, fontSize: 12)),
+                  child: const Text(
+                    'View All',
+                    style: TextStyle(color: AppColors.gold, fontSize: 12),
+                  ),
                 ),
               ],
             ),
@@ -137,7 +155,11 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
   }
 
   Widget _buildStudentGreetingCard(
-      BuildContext context, String firstName, String fullName, String matricule) {
+    BuildContext context,
+    String firstName,
+    String fullName,
+    String matricule,
+  ) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -156,20 +178,22 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
               color: AppColors.navyDeep,
             ),
             child: ClipOval(
-              child: Image.asset(
-                'assets/images/logo.png',
-                fit: BoxFit.cover,
-                errorBuilder: (ctx, err, stack) => Center(
-                  child: Text(
-                    firstName.isNotEmpty ? firstName[0] : 'S',
-                    style: const TextStyle(
-                      color: AppColors.gold,
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
+              child: widget.profilePhotoBytes == null
+                  ? Image.asset(
+                      'assets/images/logo.png',
+                      fit: BoxFit.cover,
+                      errorBuilder: (ctx, err, stack) => Center(
+                        child: Text(
+                          firstName.isNotEmpty ? firstName[0] : 'S',
+                          style: const TextStyle(
+                            color: AppColors.gold,
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    )
+                  : Image.memory(widget.profilePhotoBytes!, fit: BoxFit.cover),
             ),
           ),
           const SizedBox(width: 14),
@@ -188,7 +212,11 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                 const SizedBox(height: 3),
                 Row(
                   children: [
-                    const Icon(Icons.badge_outlined, size: 14, color: AppColors.gold),
+                    const Icon(
+                      Icons.badge_outlined,
+                      size: 14,
+                      color: AppColors.gold,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       matricule,
@@ -214,12 +242,17 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
               label: Text('3'),
               backgroundColor: AppColors.gold,
               textColor: AppColors.navyDeep,
-              child: Icon(Icons.notifications_outlined, color: AppColors.onNavy),
+              child: Icon(
+                Icons.notifications_outlined,
+                color: AppColors.onNavy,
+              ),
             ),
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const StudentNotificationsPage()),
+                MaterialPageRoute(
+                  builder: (_) => const StudentNotificationsPage(),
+                ),
               );
             },
           ),
@@ -239,8 +272,11 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
             children: [
               const Text(
                 'ACADEMIC SUMMARY',
@@ -259,15 +295,22 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                 ),
                 child: const Text(
                   '2026/2027 • Semester 1',
-                  style: TextStyle(color: AppColors.gold, fontSize: 11, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: AppColors.gold,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 14),
-          Row(
+          Wrap(
+            spacing: 4,
+            runSpacing: 8,
             children: [
-              Expanded(
+              SizedBox(
+                width: 92,
                 child: _buildMetricItem(
                   label: 'CURRENT GPA',
                   value: '3.68',
@@ -311,11 +354,29 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(label, style: const TextStyle(color: AppColors.muted, fontSize: 9.5, fontWeight: FontWeight.bold)),
+          Text(
+            label,
+            style: const TextStyle(
+              color: AppColors.muted,
+              fontSize: 9.5,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           const SizedBox(height: 4),
-          Text(value, style: TextStyle(color: color, fontSize: 17, fontWeight: FontWeight.w900)),
+          Text(
+            value,
+            style: TextStyle(
+              color: color,
+              fontSize: 17,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
           const SizedBox(height: 2),
-          Text(subtext, style: const TextStyle(color: AppColors.muted, fontSize: 9.5), overflow: TextOverflow.ellipsis),
+          Text(
+            subtext,
+            style: const TextStyle(color: AppColors.muted, fontSize: 9.5),
+            overflow: TextOverflow.ellipsis,
+          ),
         ],
       ),
     );
@@ -330,7 +391,9 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const CourseRegistrationPage()),
+                MaterialPageRoute(
+                  builder: (_) => const CourseRegistrationPage(),
+                ),
               );
             },
             borderRadius: BorderRadius.circular(10),
@@ -339,18 +402,37 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
               decoration: BoxDecoration(
                 color: const Color(0xFF0F261C),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFF34D399).withValues(alpha: 0.5)),
+                border: Border.all(
+                  color: const Color(0xFF34D399).withValues(alpha: 0.5),
+                ),
               ),
               child: const Row(
                 children: [
-                  Icon(Icons.check_circle_rounded, color: Color(0xFF34D399), size: 18),
+                  Icon(
+                    Icons.check_circle_rounded,
+                    color: Color(0xFF34D399),
+                    size: 18,
+                  ),
                   SizedBox(width: 8),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Registration', style: TextStyle(color: AppColors.muted, fontSize: 10)),
-                        Text('Validated (24 cr)', style: TextStyle(color: Color(0xFFD1FAE5), fontSize: 12, fontWeight: FontWeight.bold)),
+                        Text(
+                          'Registration',
+                          style: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 10,
+                          ),
+                        ),
+                        Text(
+                          'Validated (24 cr)',
+                          style: TextStyle(
+                            color: Color(0xFFD1FAE5),
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -375,18 +457,37 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
               decoration: BoxDecoration(
                 color: const Color(0xFF261C08),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.gold.withValues(alpha: 0.5)),
+                border: Border.all(
+                  color: AppColors.gold.withValues(alpha: 0.5),
+                ),
               ),
               child: const Row(
                 children: [
-                  Icon(Icons.verified_outlined, color: AppColors.gold, size: 18),
+                  Icon(
+                    Icons.verified_outlined,
+                    color: AppColors.gold,
+                    size: 18,
+                  ),
                   SizedBox(width: 8),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Fee Clearance', style: TextStyle(color: AppColors.muted, fontSize: 10)),
-                        Text('Exam Cleared (75%)', style: TextStyle(color: AppColors.gold, fontSize: 12, fontWeight: FontWeight.bold)),
+                        Text(
+                          'Fee Clearance',
+                          style: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 10,
+                          ),
+                        ),
+                        Text(
+                          'Exam Cleared (75%)',
+                          style: TextStyle(
+                            color: AppColors.gold,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -410,41 +511,73 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
             children: [
               const Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.alarm, color: AppColors.gold, size: 16),
                   SizedBox(width: 6),
-                  Text('NEXT UPCOMING CLASS', style: TextStyle(color: AppColors.gold, fontSize: 11, fontWeight: FontWeight.bold)),
+                  Text(
+                    'NEXT UPCOMING CLASS',
+                    style: TextStyle(
+                      color: AppColors.gold,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ],
               ),
               TextButton(
-                style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero),
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: Size.zero,
+                ),
                 onPressed: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => const StudentTimetablePage()),
+                    MaterialPageRoute(
+                      builder: (_) => const StudentTimetablePage(),
+                    ),
                   );
                 },
-                child: const Text('Timetable', style: TextStyle(color: AppColors.muted, fontSize: 11)),
+                child: const Text(
+                  'Timetable',
+                  style: TextStyle(color: AppColors.muted, fontSize: 11),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 8),
           const Text(
             'SWE201: Data Structures & Algorithms',
-            style: TextStyle(color: AppColors.onNavy, fontSize: 14, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: AppColors.onNavy,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 4),
-          const Row(
+          const Wrap(
+            spacing: 6,
+            runSpacing: 4,
             children: [
-              Text('10:00 - 12:00', style: TextStyle(color: AppColors.muted, fontSize: 12)),
-              Text(' • ', style: TextStyle(color: AppColors.muted)),
-              Text('Amphi 250 (Main Campus)', style: TextStyle(color: AppColors.muted, fontSize: 12)),
-              Text(' • ', style: TextStyle(color: AppColors.muted)),
-              Text('Dr. Paul F. Tiku', style: TextStyle(color: AppColors.gold, fontSize: 12)),
+              Text(
+                '10:00 - 12:00',
+                style: TextStyle(color: AppColors.muted, fontSize: 12),
+              ),
+              Text(
+                'Amphi 250 (Main Campus)',
+                style: TextStyle(color: AppColors.muted, fontSize: 12),
+              ),
+              Text(
+                'Dr. Paul F. Tiku',
+                style: TextStyle(color: AppColors.gold, fontSize: 12),
+              ),
             ],
           ),
         ],
@@ -457,32 +590,50 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
       (
         'Registration',
         Icons.app_registration_rounded,
-        () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CourseRegistrationPage())),
+        () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const CourseRegistrationPage()),
+        ),
       ),
       (
         'Timetable',
         Icons.calendar_month_outlined,
-        () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StudentTimetablePage())),
+        () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const StudentTimetablePage()),
+        ),
       ),
       (
         'Attendance',
         Icons.co_present_outlined,
-        () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StudentAttendancePage())),
+        () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const StudentAttendancePage()),
+        ),
       ),
       (
         'Fees (XAF)',
         Icons.payments_outlined,
-        () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StudentFeesPage())),
+        () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const StudentFeesPage()),
+        ),
       ),
       (
         'Results & GPA',
         Icons.assessment_outlined,
-        () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StudentResultsPage())),
+        () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const StudentResultsPage()),
+        ),
       ),
       (
         'Documents',
         Icons.description_outlined,
-        () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StudentDocumentsPage())),
+        () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const StudentDocumentsPage()),
+        ),
       ),
     ];
 
@@ -493,7 +644,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
         crossAxisCount: 3,
         crossAxisSpacing: 10,
         mainAxisSpacing: 10,
-        childAspectRatio: 1.15,
+        childAspectRatio: 0.92,
       ),
       itemCount: actions.length,
       itemBuilder: (context, i) {
@@ -515,9 +666,11 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                 Text(
                   item.$1,
                   textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: AppColors.onNavy,
-                    fontSize: 11,
+                    fontSize: 10.5,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -560,18 +713,42 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
             children: [
               const Padding(
                 padding: EdgeInsets.only(top: 2),
-                child: Icon(Icons.campaign_outlined, color: AppColors.gold, size: 20),
+                child: Icon(
+                  Icons.campaign_outlined,
+                  color: AppColors.gold,
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(n.$1, style: const TextStyle(color: AppColors.onNavy, fontSize: 13, fontWeight: FontWeight.bold)),
+                    Text(
+                      n.$1,
+                      style: const TextStyle(
+                        color: AppColors.onNavy,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     const SizedBox(height: 2),
-                    Text(n.$2, style: const TextStyle(color: AppColors.muted, fontSize: 11.5)),
+                    Text(
+                      n.$2,
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 11.5,
+                      ),
+                    ),
                     const SizedBox(height: 6),
-                    Text('${n.$4} • ${n.$3}', style: const TextStyle(color: AppColors.gold, fontSize: 10, fontWeight: FontWeight.bold)),
+                    Text(
+                      '${n.$4} • ${n.$3}',
+                      style: const TextStyle(
+                        color: AppColors.gold,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -599,31 +776,68 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
               children: [
                 const Text(
                   'More Student Services',
-                  style: TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: AppColors.onNavy,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 ListTile(
-                  leading: const Icon(Icons.description_outlined, color: AppColors.gold),
-                  title: const Text('Official Documents & Transcripts', style: TextStyle(color: AppColors.onNavy)),
+                  leading: const Icon(
+                    Icons.description_outlined,
+                    color: AppColors.gold,
+                  ),
+                  title: const Text(
+                    'Official Documents & Transcripts',
+                    style: TextStyle(color: AppColors.onNavy),
+                  ),
                   onTap: () {
                     Navigator.pop(ctx);
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const StudentDocumentsPage()));
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const StudentDocumentsPage(),
+                      ),
+                    );
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.campaign_outlined, color: AppColors.gold),
-                  title: const Text('Announcements Board', style: TextStyle(color: AppColors.onNavy)),
+                  leading: const Icon(
+                    Icons.campaign_outlined,
+                    color: AppColors.gold,
+                  ),
+                  title: const Text(
+                    'Announcements Board',
+                    style: TextStyle(color: AppColors.onNavy),
+                  ),
                   onTap: () {
                     Navigator.pop(ctx);
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const StudentAnnouncementsPage()));
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const StudentAnnouncementsPage(),
+                      ),
+                    );
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.settings_outlined, color: AppColors.gold),
-                  title: const Text('Settings & Preferences', style: TextStyle(color: AppColors.onNavy)),
+                  leading: const Icon(
+                    Icons.settings_outlined,
+                    color: AppColors.gold,
+                  ),
+                  title: const Text(
+                    'Settings & Preferences',
+                    style: TextStyle(color: AppColors.onNavy),
+                  ),
                   onTap: () {
                     Navigator.pop(ctx);
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const StudentSettingsPage()));
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const StudentSettingsPage(),
+                      ),
+                    );
                   },
                 ),
               ],
