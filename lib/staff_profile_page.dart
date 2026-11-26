@@ -468,92 +468,101 @@ class _StaffProfilePageState extends State<StaffProfilePage> {
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: AppColors.border, width: 0.8),
               ),
-              child: Column(
-                children: [
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text(
-                      'High Contrast HCI Mode',
-                      style: TextStyle(color: AppColors.onNavy, fontSize: 13),
-                    ),
-                    subtitle: const Text(
-                      'Enhanced contrast compliant with Cameroon university ergonomics',
-                      style: TextStyle(color: AppColors.muted, fontSize: 11),
-                    ),
-                    value: _highContrastHciMode,
-                    activeThumbColor: AppColors.gold,
-                    onChanged: (val) =>
-                        setState(() => _highContrastHciMode = val),
-                  ),
-                  const Divider(color: AppColors.border, height: 14),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text(
-                      'Grade Moderation Deadline Reminders',
-                      style: TextStyle(color: AppColors.onNavy, fontSize: 13),
-                    ),
-                    subtitle: const Text(
-                      'Push alerts for Senate continuous assessment deadlines',
-                      style: TextStyle(color: AppColors.muted, fontSize: 11),
-                    ),
-                    value: _caAlerts,
-                    activeThumbColor: AppColors.gold,
-                    onChanged: (val) => setState(() => _caAlerts = val),
-                  ),
-                  const Divider(color: AppColors.border, height: 14),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text(
-                      'Unlogged Attendance Notifications',
-                      style: TextStyle(color: AppColors.onNavy, fontSize: 13),
-                    ),
-                    subtitle: const Text(
-                      'Alerts when completed lectures have unsubmitted registers',
-                      style: TextStyle(color: AppColors.muted, fontSize: 11),
-                    ),
-                    value: _attendanceReminders,
-                    activeThumbColor: AppColors.gold,
-                    onChanged: (val) =>
-                        setState(() => _attendanceReminders = val),
-                  ),
-                  const Divider(color: AppColors.border, height: 14),
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      const Text(
-                        'Portal Language',
+              child: Material(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(10),
+                child: Column(
+                  children: [
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text(
+                        'High Contrast HCI Mode',
                         style: TextStyle(color: AppColors.onNavy, fontSize: 13),
                       ),
-                      DropdownButton<String>(
-                        value: _language,
-                        dropdownColor: AppColors.surface,
-                        underline: const SizedBox.shrink(),
-                        isDense: true,
-                        style: const TextStyle(
-                          color: AppColors.gold,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
-                        ),
-                        items: const [
-                          DropdownMenuItem(
-                            value: 'English (Cameroon)',
-                            child: Text('English (Cameroon)'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'Français (Cameroun)',
-                            child: Text('Français (Cameroun)'),
-                          ),
-                        ],
-                        onChanged: (val) {
-                          if (val != null) setState(() => _language = val);
-                        },
+                      subtitle: const Text(
+                        'Enhanced contrast compliant with Cameroon university ergonomics',
+                        style: TextStyle(color: AppColors.muted, fontSize: 11),
                       ),
-                    ],
-                  ),
-                ],
+                      value: _highContrastHciMode,
+                      activeThumbColor: AppColors.gold,
+                      onChanged: (val) =>
+                          setState(() => _highContrastHciMode = val),
+                    ),
+                    const Divider(color: AppColors.border, height: 14),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text(
+                        'Grade Moderation Deadline Reminders',
+                        style: TextStyle(color: AppColors.onNavy, fontSize: 13),
+                      ),
+                      subtitle: const Text(
+                        'Push alerts for Senate continuous assessment deadlines',
+                        style: TextStyle(color: AppColors.muted, fontSize: 11),
+                      ),
+                      value: _caAlerts,
+                      activeThumbColor: AppColors.gold,
+                      onChanged: (val) => setState(() => _caAlerts = val),
+                    ),
+                    const Divider(color: AppColors.border, height: 14),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text(
+                        'Unlogged Attendance Notifications',
+                        style: TextStyle(color: AppColors.onNavy, fontSize: 13),
+                      ),
+                      subtitle: const Text(
+                        'Alerts when completed lectures have unsubmitted registers',
+                        style: TextStyle(color: AppColors.muted, fontSize: 11),
+                      ),
+                      value: _attendanceReminders,
+                      activeThumbColor: AppColors.gold,
+                      onChanged: (val) =>
+                          setState(() => _attendanceReminders = val),
+                    ),
+                    const Divider(color: AppColors.border, height: 14),
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        const Text(
+                          'Portal Language',
+                          style: TextStyle(
+                            color: AppColors.onNavy,
+                            fontSize: 13,
+                          ),
+                        ),
+                        DropdownButton<String>(
+                          value: _language,
+                          dropdownColor: AppColors.surface,
+                          underline: const SizedBox.shrink(),
+                          isDense: true,
+                          style: const TextStyle(
+                            color: AppColors.gold,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                          ),
+                          items: const [
+                            DropdownMenuItem(
+                              value: 'English (Cameroon)',
+                              child: Text('English (Cameroon)'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'Français (Cameroun)',
+                              child: Text('Français (Cameroun)'),
+                            ),
+                          ],
+                          onChanged: (val) {
+                            if (val != null) {
+                              setState(() => _language = val);
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 24),

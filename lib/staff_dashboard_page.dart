@@ -145,10 +145,7 @@ class _StaffDashboardPageState extends State<StaffDashboardPage> {
                 const SizedBox(height: 2),
                 const Text(
                   'Dept of Computer Science & Software Engineering',
-                  style: TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 11,
-                  ),
+                  style: TextStyle(color: AppColors.muted, fontSize: 11),
                 ),
               ],
             ),
@@ -158,7 +155,10 @@ class _StaffDashboardPageState extends State<StaffDashboardPage> {
                 ? const SizedBox(
                     width: 18,
                     height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.gold),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.gold,
+                    ),
                   )
                 : const Icon(Icons.refresh, color: AppColors.gold, size: 20),
             tooltip: 'Refresh Dashboard',
@@ -183,7 +183,10 @@ class _StaffDashboardPageState extends State<StaffDashboardPage> {
               if (widget.onNavigateTab != null) {
                 widget.onNavigateTab!(1); // Go to Courses
               } else {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const StaffCoursesPage()));
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const StaffCoursesPage()),
+                );
               }
             },
           ),
@@ -200,7 +203,12 @@ class _StaffDashboardPageState extends State<StaffDashboardPage> {
               if (widget.onNavigateTab != null) {
                 widget.onNavigateTab!(2); // Go to Attendance
               } else {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const AttendanceRegisterPage()));
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const AttendanceRegisterPage(),
+                  ),
+                );
               }
             },
           ),
@@ -214,7 +222,10 @@ class _StaffDashboardPageState extends State<StaffDashboardPage> {
             icon: Icons.assignment_turned_in,
             color: const Color(0xFF10B981),
             onTap: () {
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const GradeEntryPage()));
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const GradeEntryPage()),
+              );
             },
           ),
         ),
@@ -274,10 +285,7 @@ class _StaffDashboardPageState extends State<StaffDashboardPage> {
             const SizedBox(height: 2),
             Text(
               subtitle,
-              style: const TextStyle(
-                color: AppColors.muted,
-                fontSize: 10,
-              ),
+              style: const TextStyle(color: AppColors.muted, fontSize: 10),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -293,7 +301,10 @@ class _StaffDashboardPageState extends State<StaffDashboardPage> {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.gold.withValues(alpha: 0.4), width: 1),
+        border: Border.all(
+          color: AppColors.gold.withValues(alpha: 0.4),
+          width: 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -352,7 +363,11 @@ class _StaffDashboardPageState extends State<StaffDashboardPage> {
           const SizedBox(height: 4),
           const Row(
             children: [
-              Icon(Icons.location_on_outlined, size: 14, color: AppColors.muted),
+              Icon(
+                Icons.location_on_outlined,
+                size: 14,
+                color: AppColors.muted,
+              ),
               SizedBox(width: 4),
               Text(
                 'Amphi 250 • Main Campus',
@@ -373,19 +388,26 @@ class _StaffDashboardPageState extends State<StaffDashboardPage> {
               Expanded(
                 child: ElevatedButton.icon(
                   icon: const Icon(Icons.how_to_reg, size: 16),
-                  label: const Text('Take Attendance Now', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                  label: const Text(
+                    'Take Attendance Now',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                  ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.gold,
                     foregroundColor: AppColors.navyDeep,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 10),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                   onPressed: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => const AttendanceRegisterPage(initialCourseCode: 'SWE201'),
+                        builder: (_) => const AttendanceRegisterPage(
+                          initialCourseCode: 'SWE201',
+                        ),
                       ),
                     );
                   },
@@ -396,13 +418,26 @@ class _StaffDashboardPageState extends State<StaffDashboardPage> {
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.gold,
                   side: const BorderSide(color: AppColors.border),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
                 onPressed: () {
-                  Navigator.push(context, MaterialPageRoute(builder: (_) => const StaffTimetablePage()));
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const StaffTimetablePage(),
+                    ),
+                  );
                 },
-                child: const Text('View Timetable', style: TextStyle(fontSize: 12)),
+                child: const Text(
+                  'View Timetable',
+                  style: TextStyle(fontSize: 12),
+                ),
               ),
             ],
           ),
@@ -438,7 +473,8 @@ class _StaffDashboardPageState extends State<StaffDashboardPage> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => const AttendanceRegisterPage(initialCourseCode: 'CEF205'),
+                builder: (_) =>
+                    const AttendanceRegisterPage(initialCourseCode: 'CEF205'),
               ),
             );
           },
@@ -457,7 +493,8 @@ class _StaffDashboardPageState extends State<StaffDashboardPage> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => const GradeEntryPage(initialCourseCode: 'SWE201'),
+                builder: (_) =>
+                    const GradeEntryPage(initialCourseCode: 'SWE201'),
               ),
             );
           },
@@ -481,39 +518,51 @@ class _StaffDashboardPageState extends State<StaffDashboardPage> {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AppColors.border, width: 0.8),
       ),
-      child: ListTile(
-        onTap: onTap,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-        leading: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.15),
-            shape: BoxShape.circle,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(10),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          onTap: onTap,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 2,
           ),
-          child: Icon(icon, color: color, size: 20),
-        ),
-        title: Text(
-          title,
-          style: const TextStyle(
-            color: AppColors.onNavy,
-            fontSize: 13,
-            fontWeight: FontWeight.bold,
+          leading: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.15),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: color, size: 20),
           ),
-        ),
-        subtitle: Text(
-          subtitle,
-          style: const TextStyle(color: AppColors.muted, fontSize: 11),
-        ),
-        trailing: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          decoration: BoxDecoration(
-            color: badgeColor.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(4),
-            border: Border.all(color: badgeColor, width: 0.8),
+          title: Text(
+            title,
+            style: const TextStyle(
+              color: AppColors.onNavy,
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+            ),
           ),
-          child: Text(
-            badge,
-            style: TextStyle(color: badgeColor, fontSize: 10, fontWeight: FontWeight.bold),
+          subtitle: Text(
+            subtitle,
+            style: const TextStyle(color: AppColors.muted, fontSize: 11),
+          ),
+          trailing: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: badgeColor.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(color: badgeColor, width: 0.8),
+            ),
+            child: Text(
+              badge,
+              style: TextStyle(
+                color: badgeColor,
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ),
       ),
@@ -549,7 +598,10 @@ class _StaffDashboardPageState extends State<StaffDashboardPage> {
                 if (widget.onNavigateTab != null) {
                   widget.onNavigateTab!(1);
                 } else {
-                  Navigator.push(context, MaterialPageRoute(builder: (_) => const StaffCoursesPage()));
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const StaffCoursesPage()),
+                  );
                 }
               },
             ),
@@ -560,7 +612,12 @@ class _StaffDashboardPageState extends State<StaffDashboardPage> {
                 if (widget.onNavigateTab != null) {
                   widget.onNavigateTab!(2);
                 } else {
-                  Navigator.push(context, MaterialPageRoute(builder: (_) => const AttendanceRegisterPage()));
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const AttendanceRegisterPage(),
+                    ),
+                  );
                 }
               },
             ),
@@ -568,28 +625,44 @@ class _StaffDashboardPageState extends State<StaffDashboardPage> {
               icon: Icons.grade,
               label: 'Grade Entry',
               onTap: () {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const GradeEntryPage()));
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const GradeEntryPage()),
+                );
               },
             ),
             _buildActionTile(
               icon: Icons.replay,
               label: 'Resits',
               onTap: () {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const ResitManagementPage()));
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const ResitManagementPage(),
+                  ),
+                );
               },
             ),
             _buildActionTile(
               icon: Icons.calendar_month,
               label: 'Timetable',
               onTap: () {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const StaffTimetablePage()));
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const StaffTimetablePage()),
+                );
               },
             ),
             _buildActionTile(
               icon: Icons.campaign,
               label: 'Notices',
               onTap: () {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const StaffAnnouncementsPage()));
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const StaffAnnouncementsPage(),
+                  ),
+                );
               },
             ),
           ],
@@ -657,11 +730,20 @@ class _StaffDashboardPageState extends State<StaffDashboardPage> {
               ),
               InkWell(
                 onTap: () {
-                  Navigator.push(context, MaterialPageRoute(builder: (_) => const StaffAnnouncementsPage()));
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const StaffAnnouncementsPage(),
+                    ),
+                  );
                 },
                 child: const Text(
                   'View All',
-                  style: TextStyle(color: AppColors.gold, fontSize: 11, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: AppColors.gold,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
@@ -678,7 +760,11 @@ class _StaffDashboardPageState extends State<StaffDashboardPage> {
                   children: [
                     Text(
                       'Senate Grade Moderation Deadline (2026/2027 S1)',
-                      style: TextStyle(color: AppColors.onNavy, fontSize: 12.5, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: AppColors.onNavy,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     SizedBox(height: 2),
                     Text(

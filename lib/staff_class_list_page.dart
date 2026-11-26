@@ -104,7 +104,8 @@ class _StaffClassListPageState extends State<StaffClassListPage> {
 
   List<ClassListStudent> get _filteredStudents {
     return _students.where((s) {
-      final matchesSearch = _searchQuery.isEmpty ||
+      final matchesSearch =
+          _searchQuery.isEmpty ||
           s.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
           s.matricule.toLowerCase().contains(_searchQuery.toLowerCase());
 
@@ -140,7 +141,11 @@ class _StaffClassListPageState extends State<StaffClassListPage> {
                     backgroundColor: AppColors.gold,
                     child: Text(
                       student.name.substring(0, 1),
-                      style: const TextStyle(color: AppColors.navyDeep, fontWeight: FontWeight.bold, fontSize: 18),
+                      style: const TextStyle(
+                        color: AppColors.navyDeep,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 14),
@@ -150,15 +155,26 @@ class _StaffClassListPageState extends State<StaffClassListPage> {
                       children: [
                         Text(
                           student.name,
-                          style: const TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            color: AppColors.onNavy,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         Text(
                           student.matricule,
-                          style: const TextStyle(color: AppColors.gold, fontSize: 12, fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                            color: AppColors.gold,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                         Text(
                           student.cohort,
-                          style: const TextStyle(color: AppColors.muted, fontSize: 11),
+                          style: const TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 11,
+                          ),
                         ),
                       ],
                     ),
@@ -168,7 +184,11 @@ class _StaffClassListPageState extends State<StaffClassListPage> {
               const Divider(color: AppColors.border, height: 24),
               _buildModalRow(Icons.email_outlined, 'Email', student.email),
               const SizedBox(height: 10),
-              _buildModalRow(Icons.phone_outlined, 'Emergency Phone', student.phone),
+              _buildModalRow(
+                Icons.phone_outlined,
+                'Emergency Phone',
+                student.phone,
+              ),
               const SizedBox(height: 10),
               _buildModalRow(
                 Icons.how_to_reg,
@@ -206,11 +226,18 @@ class _StaffClassListPageState extends State<StaffClassListPage> {
       children: [
         Icon(icon, size: 16, color: AppColors.gold),
         const SizedBox(width: 10),
-        Text('$label: ', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+        Text(
+          '$label: ',
+          style: const TextStyle(color: AppColors.muted, fontSize: 12),
+        ),
         Expanded(
           child: Text(
             value,
-            style: const TextStyle(color: AppColors.onNavy, fontSize: 12.5, fontWeight: FontWeight.w600),
+            style: const TextStyle(
+              color: AppColors.onNavy,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+            ),
             overflow: TextOverflow.ellipsis,
           ),
         ),
@@ -252,7 +279,11 @@ class _StaffClassListPageState extends State<StaffClassListPage> {
           children: [
             Text(
               '${widget.courseCode} Class List',
-              style: const TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                color: AppColors.onNavy,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             Text(
               '${_students.length} Authorized Students Enrolled',
@@ -275,7 +306,9 @@ class _StaffClassListPageState extends State<StaffClassListPage> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: const BoxDecoration(
               color: AppColors.surface,
-              border: Border(bottom: BorderSide(color: AppColors.border, width: 0.8)),
+              border: Border(
+                bottom: BorderSide(color: AppColors.border, width: 0.8),
+              ),
             ),
             child: Column(
               children: [
@@ -283,18 +316,32 @@ class _StaffClassListPageState extends State<StaffClassListPage> {
                   style: const TextStyle(color: AppColors.onNavy, fontSize: 13),
                   decoration: InputDecoration(
                     hintText: 'Search by student name or matricule...',
-                    hintStyle: const TextStyle(color: AppColors.muted, fontSize: 13),
-                    prefixIcon: const Icon(Icons.search, color: AppColors.gold, size: 20),
+                    hintStyle: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 13,
+                    ),
+                    prefixIcon: const Icon(
+                      Icons.search,
+                      color: AppColors.gold,
+                      size: 20,
+                    ),
                     suffixIcon: _searchQuery.isNotEmpty
                         ? IconButton(
-                            icon: const Icon(Icons.clear, color: AppColors.muted, size: 18),
+                            icon: const Icon(
+                              Icons.clear,
+                              color: AppColors.muted,
+                              size: 18,
+                            ),
                             onPressed: () => setState(() => _searchQuery = ''),
                           )
                         : null,
                     filled: true,
                     fillColor: AppColors.navy,
                     isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: const BorderSide(color: AppColors.border),
@@ -345,57 +392,96 @@ class _StaffClassListPageState extends State<StaffClassListPage> {
                         decoration: BoxDecoration(
                           color: AppColors.surface,
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: AppColors.border, width: 0.8),
-                        ),
-                        child: ListTile(
-                          onTap: () => _showStudentProfileModal(student),
-                          leading: CircleAvatar(
-                            radius: 18,
-                            backgroundColor: AppColors.surfaceRaised,
-                            child: Text(
-                              student.name.substring(0, 1),
-                              style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold),
-                            ),
+                          border: Border.all(
+                            color: AppColors.border,
+                            width: 0.8,
                           ),
-                          title: Row(
-                            children: [
-                              Text(
-                                student.name,
-                                style: const TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold, fontSize: 13),
+                        ),
+                        child: Material(
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(10),
+                          clipBehavior: Clip.antiAlias,
+                          child: ListTile(
+                            onTap: () => _showStudentProfileModal(student),
+                            leading: CircleAvatar(
+                              radius: 18,
+                              backgroundColor: AppColors.surfaceRaised,
+                              child: Text(
+                                student.name.substring(0, 1),
+                                style: const TextStyle(
+                                  color: AppColors.gold,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
-                              if (student.isRepeating) ...[
-                                const SizedBox(width: 6),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
-                                    borderRadius: BorderRadius.circular(4),
-                                    border: Border.all(color: const Color(0xFFF59E0B), width: 0.8),
+                            ),
+                            title: Row(
+                              children: [
+                                Text(
+                                  student.name,
+                                  style: const TextStyle(
+                                    color: AppColors.onNavy,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
                                   ),
-                                  child: const Text('Repeating', style: TextStyle(color: Color(0xFFF59E0B), fontSize: 9.5, fontWeight: FontWeight.bold)),
+                                ),
+                                if (student.isRepeating) ...[
+                                  const SizedBox(width: 6),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 1,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(
+                                        0xFFF59E0B,
+                                      ).withValues(alpha: 0.15),
+                                      borderRadius: BorderRadius.circular(4),
+                                      border: Border.all(
+                                        color: const Color(0xFFF59E0B),
+                                        width: 0.8,
+                                      ),
+                                    ),
+                                    child: const Text(
+                                      'Repeating',
+                                      style: TextStyle(
+                                        color: Color(0xFFF59E0B),
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                            subtitle: Text(
+                              '${student.matricule} • ${student.cohort}',
+                              style: const TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 11,
+                              ),
+                            ),
+                            trailing: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  '${student.attendanceRate}% Attendance',
+                                  style: TextStyle(
+                                    color: isBelow75
+                                        ? const Color(0xFFF87171)
+                                        : const Color(0xFF34D399),
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                const Icon(
+                                  Icons.arrow_forward_ios,
+                                  size: 12,
+                                  color: AppColors.muted,
                                 ),
                               ],
-                            ],
-                          ),
-                          subtitle: Text(
-                            '${student.matricule} • ${student.cohort}',
-                            style: const TextStyle(color: AppColors.muted, fontSize: 11),
-                          ),
-                          trailing: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                '${student.attendanceRate}% Attendance',
-                                style: TextStyle(
-                                  color: isBelow75 ? const Color(0xFFF87171) : const Color(0xFF34D399),
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 11,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              const Icon(Icons.arrow_forward_ios, size: 12, color: AppColors.muted),
-                            ],
+                            ),
                           ),
                         ),
                       );

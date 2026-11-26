@@ -17,7 +17,13 @@ class _StaffTimetablePageState extends State<StaffTimetablePage> {
   int _selectedDayIndex = 0; // 0: Mon, 1: Tue, 2: Wed, 3: Thu, 4: Fri
   bool _isWeekView = false;
 
-  final List<String> _days = const ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+  final List<String> _days = const [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+  ];
 
   final Map<int, List<Map<String, dynamic>>> _scheduleData = {
     0: [
@@ -87,7 +93,8 @@ class _StaffTimetablePageState extends State<StaffTimetablePage> {
   };
 
   String get _weekRangeTitle {
-    if (_currentWeekOffset == 0) return 'Current Teaching Week • 19 - 23 Oct 2026';
+    if (_currentWeekOffset == 0)
+      return 'Current Teaching Week • 19 - 23 Oct 2026';
     if (_currentWeekOffset == -1) return 'Previous Week • 12 - 16 Oct 2026';
     if (_currentWeekOffset == 1) return 'Next Week • 26 - 30 Oct 2026';
     return 'Teaching Week ${_currentWeekOffset > 0 ? "+$_currentWeekOffset" : "$_currentWeekOffset"}';
@@ -111,7 +118,10 @@ class _StaffTimetablePageState extends State<StaffTimetablePage> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.navy,
                       borderRadius: BorderRadius.circular(6),
@@ -119,18 +129,29 @@ class _StaffTimetablePageState extends State<StaffTimetablePage> {
                     ),
                     child: Text(
                       session['code'],
-                      style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 13),
+                      style: const TextStyle(
+                        color: AppColors.gold,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.goldTint,
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
                       session['type'],
-                      style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 11),
+                      style: const TextStyle(
+                        color: AppColors.gold,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 11,
+                      ),
                     ),
                   ),
                 ],
@@ -138,33 +159,52 @@ class _StaffTimetablePageState extends State<StaffTimetablePage> {
               const SizedBox(height: 12),
               Text(
                 session['title'],
-                style: const TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  color: AppColors.onNavy,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 14),
               _buildModalRow(Icons.schedule, 'Time', session['time']),
               const SizedBox(height: 8),
-              _buildModalRow(Icons.location_on_outlined, 'Venue', session['venue']),
+              _buildModalRow(
+                Icons.location_on_outlined,
+                'Venue',
+                session['venue'],
+              ),
               const SizedBox(height: 8),
-              _buildModalRow(Icons.groups_outlined, 'Enrolled Cohort', '${session['cohort']} (${session['students']} students)'),
+              _buildModalRow(
+                Icons.groups_outlined,
+                'Enrolled Cohort',
+                '${session['cohort']} (${session['students']} students)',
+              ),
               const SizedBox(height: 20),
               if (session['students'] > 0)
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
                     icon: const Icon(Icons.how_to_reg, size: 16),
-                    label: const Text('Launch Attendance Register', style: TextStyle(fontWeight: FontWeight.bold)),
+                    label: const Text(
+                      'Launch Attendance Register',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.gold,
                       foregroundColor: AppColors.navyDeep,
                       padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                     onPressed: () {
                       Navigator.pop(ctx);
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => AttendanceRegisterPage(initialCourseCode: session['code']),
+                          builder: (_) => AttendanceRegisterPage(
+                            initialCourseCode: session['code'],
+                          ),
                         ),
                       );
                     },
@@ -182,11 +222,18 @@ class _StaffTimetablePageState extends State<StaffTimetablePage> {
       children: [
         Icon(icon, size: 16, color: AppColors.gold),
         const SizedBox(width: 10),
-        Text('$label: ', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+        Text(
+          '$label: ',
+          style: const TextStyle(color: AppColors.muted, fontSize: 12),
+        ),
         Expanded(
           child: Text(
             value,
-            style: const TextStyle(color: AppColors.onNavy, fontSize: 12.5, fontWeight: FontWeight.w600),
+            style: const TextStyle(
+              color: AppColors.onNavy,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+            ),
             overflow: TextOverflow.ellipsis,
           ),
         ),
@@ -225,11 +272,18 @@ class _StaffTimetablePageState extends State<StaffTimetablePage> {
         elevation: 0,
         title: const Text(
           'Teaching Timetable',
-          style: TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: AppColors.onNavy,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         actions: [
           IconButton(
-            icon: Icon(_isWeekView ? Icons.view_day_outlined : Icons.view_week_outlined, color: AppColors.gold),
+            icon: Icon(
+              _isWeekView ? Icons.view_day_outlined : Icons.view_week_outlined,
+              color: AppColors.gold,
+            ),
             tooltip: _isWeekView ? 'Switch to Day View' : 'Switch to Week View',
             onPressed: () => setState(() => _isWeekView = !_isWeekView),
           ),
@@ -247,7 +301,9 @@ class _StaffTimetablePageState extends State<StaffTimetablePage> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: const BoxDecoration(
               color: AppColors.surface,
-              border: Border(bottom: BorderSide(color: AppColors.border, width: 0.8)),
+              border: Border(
+                bottom: BorderSide(color: AppColors.border, width: 0.8),
+              ),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -258,7 +314,11 @@ class _StaffTimetablePageState extends State<StaffTimetablePage> {
                 ),
                 Text(
                   _weekRangeTitle,
-                  style: const TextStyle(color: AppColors.gold, fontSize: 12.5, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    color: AppColors.gold,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.chevron_right, color: AppColors.gold),
@@ -273,7 +333,9 @@ class _StaffTimetablePageState extends State<StaffTimetablePage> {
             Container(
               decoration: const BoxDecoration(
                 color: AppColors.surface,
-                border: Border(bottom: BorderSide(color: AppColors.border, width: 0.8)),
+                border: Border(
+                  bottom: BorderSide(color: AppColors.border, width: 0.8),
+                ),
               ),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -289,7 +351,9 @@ class _StaffTimetablePageState extends State<StaffTimetablePage> {
                         selectedColor: AppColors.gold,
                         backgroundColor: AppColors.navy,
                         labelStyle: TextStyle(
-                          color: isSelected ? AppColors.navyDeep : AppColors.muted,
+                          color: isSelected
+                              ? AppColors.navyDeep
+                              : AppColors.muted,
                           fontWeight: FontWeight.bold,
                           fontSize: 12,
                         ),
@@ -309,17 +373,20 @@ class _StaffTimetablePageState extends State<StaffTimetablePage> {
             child: _isWeekView
                 ? _buildWeekView()
                 : (daySessions.isEmpty
-                    ? const Center(
-                        child: Text('No teaching sessions scheduled for this day.', style: TextStyle(color: AppColors.muted)),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: daySessions.length,
-                        itemBuilder: (context, i) {
-                          final session = daySessions[i];
-                          return _buildSessionCard(session);
-                        },
-                      )),
+                      ? const Center(
+                          child: Text(
+                            'No teaching sessions scheduled for this day.',
+                            style: TextStyle(color: AppColors.muted),
+                          ),
+                        )
+                      : ListView.builder(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: daySessions.length,
+                          itemBuilder: (context, i) {
+                            final session = daySessions[i];
+                            return _buildSessionCard(session);
+                          },
+                        )),
           ),
         ],
       ),
@@ -334,53 +401,90 @@ class _StaffTimetablePageState extends State<StaffTimetablePage> {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AppColors.border, width: 0.8),
       ),
-      child: ListTile(
-        onTap: () => _showSessionDetailModal(session),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        leading: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: AppColors.gold.withValues(alpha: 0.15),
-            shape: BoxShape.circle,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(10),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          onTap: () => _showSessionDetailModal(session),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 6,
           ),
-          child: const Icon(Icons.school, color: AppColors.gold, size: 20),
-        ),
-        title: Row(
-          children: [
-            Text(
-              session['code'],
-              style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 13),
+          leading: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: AppColors.gold.withValues(alpha: 0.15),
+              shape: BoxShape.circle,
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                session['title'],
-                style: const TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold, fontSize: 13),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                const Icon(Icons.schedule, size: 12, color: AppColors.muted),
-                const SizedBox(width: 4),
-                Text(session['time'], style: const TextStyle(color: AppColors.muted, fontSize: 11.5)),
-                const SizedBox(width: 10),
-                const Icon(Icons.location_on_outlined, size: 12, color: AppColors.muted),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text(session['venue'], style: const TextStyle(color: AppColors.muted, fontSize: 11.5), overflow: TextOverflow.ellipsis),
+            child: const Icon(Icons.school, color: AppColors.gold, size: 20),
+          ),
+          title: Row(
+            children: [
+              Text(
+                session['code'],
+                style: const TextStyle(
+                  color: AppColors.gold,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
                 ),
-              ],
-            ),
-          ],
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  session['title'],
+                  style: const TextStyle(
+                    color: AppColors.onNavy,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  const Icon(Icons.schedule, size: 12, color: AppColors.muted),
+                  const SizedBox(width: 4),
+                  Text(
+                    session['time'],
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 11.5,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Icon(
+                    Icons.location_on_outlined,
+                    size: 12,
+                    color: AppColors.muted,
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      session['venue'],
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 11.5,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          trailing: const Icon(
+            Icons.arrow_forward_ios,
+            size: 14,
+            color: AppColors.muted,
+          ),
         ),
-        trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.muted),
       ),
     );
   }
@@ -407,33 +511,62 @@ class _StaffTimetablePageState extends State<StaffTimetablePage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(dayName, style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 13)),
-                  Text('${sessions.length} sessions', style: const TextStyle(color: AppColors.muted, fontSize: 11)),
+                  Text(
+                    dayName,
+                    style: const TextStyle(
+                      color: AppColors.gold,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
+                  ),
+                  Text(
+                    '${sessions.length} sessions',
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 11,
+                    ),
+                  ),
                 ],
               ),
               const Divider(color: AppColors.border, height: 16),
               if (sessions.isEmpty)
-                const Text('No teaching commitments', style: TextStyle(color: AppColors.muted, fontSize: 11))
+                const Text(
+                  'No teaching commitments',
+                  style: TextStyle(color: AppColors.muted, fontSize: 11),
+                )
               else
-                ...sessions.map((s) => Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: InkWell(
-                        onTap: () => _showSessionDetailModal(s),
-                        child: Row(
-                          children: [
-                            Text(s['time'], style: const TextStyle(color: AppColors.muted, fontSize: 11, fontWeight: FontWeight.bold)),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                '${s['code']} • ${s['title']} (${s['venue']})',
-                                style: const TextStyle(color: AppColors.onNavy, fontSize: 11.5, fontWeight: FontWeight.w600),
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                ...sessions.map(
+                  (s) => Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: InkWell(
+                      onTap: () => _showSessionDetailModal(s),
+                      child: Row(
+                        children: [
+                          Text(
+                            s['time'],
+                            style: const TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
                             ),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              '${s['code']} • ${s['title']} (${s['venue']})',
+                              style: const TextStyle(
+                                color: AppColors.onNavy,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
                       ),
-                    )),
+                    ),
+                  ),
+                ),
             ],
           ),
         );

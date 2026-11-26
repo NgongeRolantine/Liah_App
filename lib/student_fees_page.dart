@@ -14,11 +14,14 @@ class _StudentFeesPageState extends State<StudentFeesPage> {
   final String _currentSemester = '2026/2027 Semester 1';
 
   // Specific rule: Separate charges, verified payments, pending verification, and outstanding balance
-  final int _semesterCharges = 350000; // 350,000 XAF (Tuition + Registration + Tech)
+  final int _semesterCharges =
+      350000; // 350,000 XAF (Tuition + Registration + Tech)
   final int _verifiedPayments = 250000; // 250,000 XAF (Verified by Bursary)
-  final int _pendingVerificationPayments = 50000; // 50,000 XAF (Under review - NEVER counted as verified)
+  final int _pendingVerificationPayments =
+      50000; // 50,000 XAF (Under review - NEVER counted as verified)
 
-  int get _outstandingBalance => _semesterCharges - _verifiedPayments; // 100,000 XAF outstanding
+  int get _outstandingBalance =>
+      _semesterCharges - _verifiedPayments; // 100,000 XAF outstanding
 
   final List<Map<String, dynamic>> _chargesList = [
     {
@@ -70,10 +73,12 @@ class _StudentFeesPageState extends State<StudentFeesPage> {
       'semester': '2026/2027 Semester 1',
       'provider': 'Afriland First Bank (Teller Deposit)',
       'amountXaf': 50000,
-      'isVerified': false, // SPECIFIC RULE: Never display a pending receipt as a verified payment
+      'isVerified':
+          false, // SPECIFIC RULE: Never display a pending receipt as a verified payment
       'statusLabel': 'Pending Bursary Verification',
       'date': '21 Oct 2026',
-      'bursarNote': 'Bank teller slip submitted; pending Bursary bank reconciliation.',
+      'bursarNote':
+          'Bank teller slip submitted; pending Bursary bank reconciliation.',
     },
   ];
 
@@ -82,7 +87,8 @@ class _StudentFeesPageState extends State<StudentFeesPage> {
   final Map<String, bool> _semesterResultsAccessMap = {
     '2025/2026 Semester 1': true, // Cleared 100%
     '2025/2026 Semester 2': true, // Cleared 100%
-    '2026/2027 Semester 1': true, // Cleared 71.4% (Exceeds 70% threshold for semester CA/Exam results access)
+    '2026/2027 Semester 1':
+        true, // Cleared 71.4% (Exceeds 70% threshold for semester CA/Exam results access)
     '2026/2027 Semester 2': false, // Not yet started
   };
 
@@ -107,13 +113,24 @@ class _StudentFeesPageState extends State<StudentFeesPage> {
                     children: [
                       Icon(Icons.payment, color: AppColors.gold),
                       SizedBox(width: 8),
-                      Text('Official Cameroon Payment Channels', style: TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold)),
+                      Text(
+                        'Official Cameroon Payment Channels',
+                        style: TextStyle(
+                          color: AppColors.onNavy,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 14),
                   const Text(
                     'Always quote your Student Matricule (LIAH-2024-SW0482) as the payment reference or narration.',
-                    style: TextStyle(color: AppColors.muted, fontSize: 12, height: 1.4),
+                    style: TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 12,
+                      height: 1.4,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   _buildPaymentChannelTile(
@@ -141,9 +158,18 @@ class _StudentFeesPageState extends State<StudentFeesPage> {
                   ),
                   const SizedBox(height: 20),
                   ElevatedButton(
-                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.gold, minimumSize: const Size.fromHeight(42)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.gold,
+                      minimumSize: const Size.fromHeight(42),
+                    ),
                     onPressed: () => Navigator.pop(ctx),
-                    child: const Text('Close Instructions', style: TextStyle(color: AppColors.navyDeep, fontWeight: FontWeight.bold)),
+                    child: const Text(
+                      'Close Instructions',
+                      style: TextStyle(
+                        color: AppColors.navyDeep,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -171,9 +197,23 @@ class _StudentFeesPageState extends State<StudentFeesPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold, fontSize: 13)),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: AppColors.onNavy,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
+                ),
                 const SizedBox(height: 3),
-                Text(details, style: const TextStyle(color: AppColors.muted, fontSize: 11.5, height: 1.3)),
+                Text(
+                  details,
+                  style: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 11.5,
+                    height: 1.3,
+                  ),
+                ),
               ],
             ),
           ),
@@ -197,8 +237,14 @@ class _StudentFeesPageState extends State<StudentFeesPage> {
               ),
               const SizedBox(width: 8),
               Text(
-                isVerified ? 'Official Payment Receipt' : 'Pending Payment Slip',
-                style: const TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold),
+                isVerified
+                    ? 'Official Payment Receipt'
+                    : 'Pending Payment Slip',
+                style: const TextStyle(
+                  color: AppColors.onNavy,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
@@ -220,25 +266,46 @@ class _StudentFeesPageState extends State<StudentFeesPage> {
               const SizedBox(height: 10),
               Container(
                 padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(color: AppColors.navy, borderRadius: BorderRadius.circular(6)),
-                child: Text(tx['bursarNote'], style: const TextStyle(color: AppColors.muted, fontSize: 11)),
+                decoration: BoxDecoration(
+                  color: AppColors.navy,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  tx['bursarNote'],
+                  style: const TextStyle(color: AppColors.muted, fontSize: 11),
+                ),
               ),
             ],
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Close', style: TextStyle(color: AppColors.muted)),
+              child: const Text(
+                'Close',
+                style: TextStyle(color: AppColors.muted),
+              ),
             ),
             if (isVerified)
               ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(backgroundColor: AppColors.gold),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.gold,
+                ),
                 onPressed: () {
                   Navigator.pop(ctx);
                   _downloadStatement();
                 },
-                icon: const Icon(Icons.download, size: 16, color: AppColors.navyDeep),
-                label: const Text('Download PDF', style: TextStyle(color: AppColors.navyDeep, fontWeight: FontWeight.bold)),
+                icon: const Icon(
+                  Icons.download,
+                  size: 16,
+                  color: AppColors.navyDeep,
+                ),
+                label: const Text(
+                  'Download PDF',
+                  style: TextStyle(
+                    color: AppColors.navyDeep,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
           ],
         );
@@ -250,8 +317,18 @@ class _StudentFeesPageState extends State<StudentFeesPage> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: const TextStyle(color: AppColors.muted, fontSize: 11)),
-        Text(value, style: const TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold, fontSize: 12)),
+        Text(
+          label,
+          style: const TextStyle(color: AppColors.muted, fontSize: 11),
+        ),
+        Text(
+          value,
+          style: const TextStyle(
+            color: AppColors.onNavy,
+            fontWeight: FontWeight.bold,
+            fontSize: 12,
+          ),
+        ),
       ],
     );
   }
@@ -259,7 +336,9 @@ class _StudentFeesPageState extends State<StudentFeesPage> {
   void _downloadStatement() {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Downloading official Account Statement (PDF) for 2026/2027...'),
+        content: Text(
+          'Downloading official Account Statement (PDF) for 2026/2027...',
+        ),
         backgroundColor: Color(0xFF0F5132),
         behavior: SnackBarBehavior.floating,
       ),
@@ -275,10 +354,16 @@ class _StudentFeesPageState extends State<StudentFeesPage> {
       appBar: AppBar(
         backgroundColor: AppColors.navy,
         elevation: 0,
-        title: const Text('Tuition & Fees Clearance', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+        title: const Text(
+          'Tuition & Fees Clearance',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.file_download_outlined, color: AppColors.gold),
+            icon: const Icon(
+              Icons.file_download_outlined,
+              color: AppColors.gold,
+            ),
             tooltip: 'Download Statement (PDF)',
             onPressed: _downloadStatement,
           ),
@@ -300,7 +385,9 @@ class _StudentFeesPageState extends State<StudentFeesPage> {
                     end: Alignment.bottomRight,
                   ),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.gold.withValues(alpha: 0.6)),
+                  border: Border.all(
+                    color: AppColors.gold.withValues(alpha: 0.6),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -310,22 +397,41 @@ class _StudentFeesPageState extends State<StudentFeesPage> {
                       children: [
                         const Text(
                           'OUTSTANDING BALANCE',
-                          style: TextStyle(color: AppColors.muted, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.8),
+                          style: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 0.8,
+                          ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.goldTint,
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: Text(_currentSemester, style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 11)),
+                          child: Text(
+                            _currentSemester,
+                            style: const TextStyle(
+                              color: AppColors.gold,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 11,
+                            ),
+                          ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 8),
                     Text(
                       '$_outstandingBalance XAF',
-                      style: const TextStyle(color: AppColors.gold, fontSize: 28, fontWeight: FontWeight.w900),
+                      style: const TextStyle(
+                        color: AppColors.gold,
+                        fontSize: 28,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                     const SizedBox(height: 14),
                     ClipRRect(
@@ -333,7 +439,9 @@ class _StudentFeesPageState extends State<StudentFeesPage> {
                       child: LinearProgressIndicator(
                         value: _verifiedPayments / _semesterCharges,
                         backgroundColor: AppColors.navy,
-                        valueColor: const AlwaysStoppedAnimation<Color>(AppColors.gold),
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          AppColors.gold,
+                        ),
                         minHeight: 6,
                       ),
                     ),
@@ -341,8 +449,21 @@ class _StudentFeesPageState extends State<StudentFeesPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Paid: $_verifiedPayments XAF ($paidPercent%)', style: const TextStyle(color: Color(0xFF34D399), fontSize: 11, fontWeight: FontWeight.bold)),
-                        Text('Total: $_semesterCharges XAF', style: const TextStyle(color: AppColors.muted, fontSize: 11)),
+                        Text(
+                          'Paid: $_verifiedPayments XAF ($paidPercent%)',
+                          style: const TextStyle(
+                            color: Color(0xFF34D399),
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          'Total: $_semesterCharges XAF',
+                          style: const TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 11,
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -359,11 +480,19 @@ class _StudentFeesPageState extends State<StudentFeesPage> {
                         backgroundColor: AppColors.gold,
                         foregroundColor: AppColors.navyDeep,
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                       onPressed: _showPaymentInstructionsModal,
                       icon: const Icon(Icons.add_card, size: 16),
-                      label: const Text('Pay Fees (XAF)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                      label: const Text(
+                        'Pay Fees (XAF)',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -373,11 +502,23 @@ class _StudentFeesPageState extends State<StudentFeesPage> {
                         foregroundColor: AppColors.onNavy,
                         side: const BorderSide(color: AppColors.border),
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                       onPressed: _downloadStatement,
-                      icon: const Icon(Icons.receipt_outlined, size: 16, color: AppColors.gold),
-                      label: const Text('Statement', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                      icon: const Icon(
+                        Icons.receipt_outlined,
+                        size: 16,
+                        color: AppColors.gold,
+                      ),
+                      label: const Text(
+                        'Statement',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -385,7 +526,15 @@ class _StudentFeesPageState extends State<StudentFeesPage> {
               const SizedBox(height: 20),
 
               // 3. Installment Milestones & Access Requirements
-              const Text('EXAMINATION & REGISTRATION ACCESS MILESTONES', style: TextStyle(color: AppColors.muted, fontSize: 10.5, fontWeight: FontWeight.bold, letterSpacing: 0.6)),
+              const Text(
+                'EXAMINATION & REGISTRATION ACCESS MILESTONES',
+                style: TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.6,
+                ),
+              ),
               const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.all(14),
@@ -396,18 +545,38 @@ class _StudentFeesPageState extends State<StudentFeesPage> {
                 ),
                 child: Column(
                   children: [
-                    _buildMilestoneRow('Phase 1: Course Registration Clearance (50%)', true, '175,000 XAF Required • Met'),
+                    _buildMilestoneRow(
+                      'Phase 1: Course Registration Clearance (50%)',
+                      true,
+                      '175,000 XAF Required • Met',
+                    ),
                     const Divider(color: AppColors.border, height: 16),
-                    _buildMilestoneRow('Phase 2: CA & Exam Slip Access Clearance (70%)', true, '245,000 XAF Required • Met ($paidPercent% Paid)'),
+                    _buildMilestoneRow(
+                      'Phase 2: CA & Exam Slip Access Clearance (70%)',
+                      true,
+                      '245,000 XAF Required • Met ($paidPercent% Paid)',
+                    ),
                     const Divider(color: AppColors.border, height: 16),
-                    _buildMilestoneRow('Phase 3: Final Transcript & Graduation Clearance (100%)', false, '350,000 XAF Required • 100,000 XAF Remaining'),
+                    _buildMilestoneRow(
+                      'Phase 3: Final Transcript & Graduation Clearance (100%)',
+                      false,
+                      '350,000 XAF Required • 100,000 XAF Remaining',
+                    ),
                   ],
                 ),
               ),
               const SizedBox(height: 16),
 
               // 3b. Per-Semester Results Clearance Access
-              const Text('SEMESTER RESULTS FINANCIAL CLEARANCE', style: TextStyle(color: AppColors.muted, fontSize: 10.5, fontWeight: FontWeight.bold, letterSpacing: 0.6)),
+              const Text(
+                'SEMESTER RESULTS FINANCIAL CLEARANCE',
+                style: TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.6,
+                ),
+              ),
               const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.all(14),
@@ -423,15 +592,29 @@ class _StudentFeesPageState extends State<StudentFeesPage> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(e.key, style: const TextStyle(color: AppColors.onNavy, fontSize: 12, fontWeight: FontWeight.w600)),
+                          Text(
+                            e.key,
+                            style: const TextStyle(
+                              color: AppColors.onNavy,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
-                              color: e.value ? const Color(0xFF0F5132) : AppColors.surfaceRaised,
+                              color: e.value
+                                  ? const Color(0xFF0F5132)
+                                  : AppColors.surfaceRaised,
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
-                              e.value ? 'Results Accessible' : 'Fee Clearance Required',
+                              e.value
+                                  ? 'Results Accessible'
+                                  : 'Fee Clearance Required',
                               style: TextStyle(
                                 color: e.value ? Colors.white : AppColors.muted,
                                 fontSize: 10,
@@ -451,8 +634,22 @@ class _StudentFeesPageState extends State<StudentFeesPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('SEMESTER CHARGES', style: TextStyle(color: AppColors.onNavy, fontSize: 13, fontWeight: FontWeight.bold)),
-                  Text('Total: $_semesterCharges XAF', style: const TextStyle(color: AppColors.gold, fontSize: 12, fontWeight: FontWeight.bold)),
+                  const Text(
+                    'SEMESTER CHARGES',
+                    style: TextStyle(
+                      color: AppColors.onNavy,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    'Total: $_semesterCharges XAF',
+                    style: const TextStyle(
+                      color: AppColors.gold,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -472,13 +669,33 @@ class _StudentFeesPageState extends State<StudentFeesPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(c['title'], style: const TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold, fontSize: 12.5)),
+                            Text(
+                              c['title'],
+                              style: const TextStyle(
+                                color: AppColors.onNavy,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12.5,
+                              ),
+                            ),
                             const SizedBox(height: 2),
-                            Text('${c['semester']} • ${c['date']}', style: const TextStyle(color: AppColors.muted, fontSize: 11)),
+                            Text(
+                              '${c['semester']} • ${c['date']}',
+                              style: const TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 11,
+                              ),
+                            ),
                           ],
                         ),
                       ),
-                      Text('${c['amountXaf']} XAF', style: const TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.w700, fontSize: 13)),
+                      Text(
+                        '${c['amountXaf']} XAF',
+                        style: const TextStyle(
+                          color: AppColors.onNavy,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
+                        ),
+                      ),
                     ],
                   ),
                 );
@@ -489,15 +706,32 @@ class _StudentFeesPageState extends State<StudentFeesPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('PAYMENT & TRANSACTION HISTORY', style: TextStyle(color: AppColors.onNavy, fontSize: 13, fontWeight: FontWeight.bold)),
+                  const Text(
+                    'PAYMENT & TRANSACTION HISTORY',
+                    style: TextStyle(
+                      color: AppColors.onNavy,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   if (_pendingVerificationPayments > 0)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFF3B2F0F),
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: Text('$_pendingVerificationPayments XAF Pending', style: const TextStyle(color: Colors.orange, fontSize: 10, fontWeight: FontWeight.bold)),
+                      child: Text(
+                        '$_pendingVerificationPayments XAF Pending',
+                        style: const TextStyle(
+                          color: Colors.orange,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                 ],
               ),
@@ -510,33 +744,80 @@ class _StudentFeesPageState extends State<StudentFeesPage> {
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: isVerified ? AppColors.border : Colors.orange.withValues(alpha: 0.5),
+                      color: isVerified
+                          ? AppColors.border
+                          : Colors.orange.withValues(alpha: 0.5),
                     ),
                   ),
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                    leading: Icon(
-                      isVerified ? Icons.check_circle : Icons.pending,
-                      color: isVerified ? const Color(0xFF34D399) : Colors.orange,
+                  child: Material(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(8),
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
+                      leading: Icon(
+                        isVerified ? Icons.check_circle : Icons.pending,
+                        color: isVerified
+                            ? const Color(0xFF34D399)
+                            : Colors.orange,
+                      ),
+                      title: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            tx['provider'],
+                            style: const TextStyle(
+                              color: AppColors.onNavy,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
+                          ),
+                          Text(
+                            '${tx['amountXaf']} XAF',
+                            style: TextStyle(
+                              color: isVerified
+                                  ? const Color(0xFF34D399)
+                                  : Colors.orange,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 2),
+                          Text(
+                            '${tx['semester']} • ${tx['date']}',
+                            style: const TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 11,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            tx['statusLabel'],
+                            style: TextStyle(
+                              color: isVerified
+                                  ? const Color(0xFF34D399)
+                                  : Colors.orange,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                      trailing: const Icon(
+                        Icons.arrow_forward_ios,
+                        size: 13,
+                        color: AppColors.muted,
+                      ),
+                      onTap: () => _showReceiptModal(tx),
                     ),
-                    title: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(tx['provider'], style: const TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold, fontSize: 13)),
-                        Text('${tx['amountXaf']} XAF', style: TextStyle(color: isVerified ? const Color(0xFF34D399) : Colors.orange, fontWeight: FontWeight.bold, fontSize: 13)),
-                      ],
-                    ),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: 2),
-                        Text('${tx['semester']} • ${tx['date']}', style: const TextStyle(color: AppColors.muted, fontSize: 11)),
-                        const SizedBox(height: 2),
-                        Text(tx['statusLabel'], style: TextStyle(color: isVerified ? const Color(0xFF34D399) : Colors.orange, fontSize: 10.5, fontWeight: FontWeight.bold)),
-                      ],
-                    ),
-                    trailing: const Icon(Icons.arrow_forward_ios, size: 13, color: AppColors.muted),
-                    onTap: () => _showReceiptModal(tx),
                   ),
                 );
               }),
@@ -571,7 +852,10 @@ class _StudentFeesPageState extends State<StudentFeesPage> {
                 ),
               ),
               const SizedBox(height: 2),
-              Text(details, style: const TextStyle(color: AppColors.muted, fontSize: 10.5)),
+              Text(
+                details,
+                style: const TextStyle(color: AppColors.muted, fontSize: 10.5),
+              ),
             ],
           ),
         ),

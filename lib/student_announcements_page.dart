@@ -264,102 +264,107 @@ class _StudentAnnouncementsPageState extends State<StudentAnnouncementsPage> {
                   width: isRead ? 0.8 : 1.2,
                 ),
               ),
-              child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
-                ),
-                leading: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: AppColors.navy,
-                    borderRadius: BorderRadius.circular(8),
+              child: Material(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(10),
+                clipBehavior: Clip.antiAlias,
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
                   ),
-                  child: Icon(
-                    notice['attachment'] != null
-                        ? Icons.attach_file
-                        : Icons.campaign_outlined,
-                    color: isRead ? AppColors.muted : AppColors.gold,
-                    size: 22,
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppColors.navy,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(
+                      notice['attachment'] != null
+                          ? Icons.attach_file
+                          : Icons.campaign_outlined,
+                      color: isRead ? AppColors.muted : AppColors.gold,
+                      size: 22,
+                    ),
                   ),
-                ),
-                title: Row(
-                  children: [
-                    if (!isRead)
-                      Container(
-                        width: 7,
-                        height: 7,
-                        margin: const EdgeInsets.only(right: 6),
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: AppColors.gold,
-                        ),
-                      ),
-                    Expanded(
-                      child: Text(
-                        notice['title'],
-                        style: TextStyle(
-                          color: AppColors.onNavy,
-                          fontWeight: isRead
-                              ? FontWeight.w600
-                              : FontWeight.bold,
-                          fontSize: 13.5,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 4),
-                    Text(
-                      notice['message'],
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 11.5,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 8,
-                      runSpacing: 4,
-                      children: [
-                        Text(
-                          '${notice['publisher']} • ${notice['date']}',
-                          style: const TextStyle(
+                  title: Row(
+                    children: [
+                      if (!isRead)
+                        Container(
+                          width: 7,
+                          height: 7,
+                          margin: const EdgeInsets.only(right: 6),
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
                             color: AppColors.gold,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                        if (notice['attachment'] != null)
-                          const Row(
-                            children: [
-                              Icon(
-                                Icons.attachment,
-                                size: 12,
-                                color: AppColors.muted,
-                              ),
-                              SizedBox(width: 2),
-                              Text(
-                                'PDF Attached',
-                                style: TextStyle(
-                                  color: AppColors.muted,
-                                  fontSize: 10,
-                                ),
-                              ),
-                            ],
+                      Expanded(
+                        child: Text(
+                          notice['title'],
+                          style: TextStyle(
+                            color: AppColors.onNavy,
+                            fontWeight: isRead
+                                ? FontWeight.w600
+                                : FontWeight.bold,
+                            fontSize: 13.5,
                           ),
-                      ],
-                    ),
-                  ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 4),
+                      Text(
+                        notice['message'],
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          Text(
+                            '${notice['publisher']} • ${notice['date']}',
+                            style: const TextStyle(
+                              color: AppColors.gold,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          if (notice['attachment'] != null)
+                            const Row(
+                              children: [
+                                Icon(
+                                  Icons.attachment,
+                                  size: 12,
+                                  color: AppColors.muted,
+                                ),
+                                SizedBox(width: 2),
+                                Text(
+                                  'PDF Attached',
+                                  style: TextStyle(
+                                    color: AppColors.muted,
+                                    fontSize: 10,
+                                  ),
+                                ),
+                              ],
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  onTap: () => _showNoticeDetailModal(notice),
                 ),
-                onTap: () => _showNoticeDetailModal(notice),
               ),
             );
           },

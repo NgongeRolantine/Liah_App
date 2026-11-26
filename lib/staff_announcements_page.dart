@@ -29,17 +29,15 @@ class StaffNoticeItem {
 class StaffAnnouncementsPage extends StatefulWidget {
   final bool isAuthorizedToPost;
 
-  const StaffAnnouncementsPage({
-    super.key,
-    this.isAuthorizedToPost = true,
-  });
+  const StaffAnnouncementsPage({super.key, this.isAuthorizedToPost = true});
 
   @override
   State<StaffAnnouncementsPage> createState() => _StaffAnnouncementsPageState();
 }
 
 class _StaffAnnouncementsPageState extends State<StaffAnnouncementsPage> {
-  String _selectedFilter = 'All'; // 'All' | 'Faculty Circulars' | 'My Course Broadcasts'
+  String _selectedFilter =
+      'All'; // 'All' | 'Faculty Circulars' | 'My Course Broadcasts'
 
   final List<StaffNoticeItem> _notices = [
     const StaffNoticeItem(
@@ -89,17 +87,26 @@ class _StaffAnnouncementsPageState extends State<StaffAnnouncementsPage> {
           builder: (dialogCtx, setDialogState) {
             return AlertDialog(
               backgroundColor: AppColors.surface,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
               title: const Text(
                 'Broadcast Course Announcement',
-                style: TextStyle(color: AppColors.onNavy, fontWeight: FontWeight.bold, fontSize: 15),
+                style: TextStyle(
+                  color: AppColors.onNavy,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
               ),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Target Course', style: TextStyle(color: AppColors.muted, fontSize: 11)),
+                    const Text(
+                      'Target Course',
+                      style: TextStyle(color: AppColors.muted, fontSize: 11),
+                    ),
                     const SizedBox(height: 4),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -113,46 +120,86 @@ class _StaffAnnouncementsPageState extends State<StaffAnnouncementsPage> {
                         isExpanded: true,
                         dropdownColor: AppColors.surface,
                         underline: const SizedBox.shrink(),
-                        style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 12),
+                        style: const TextStyle(
+                          color: AppColors.gold,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
                         items: const [
-                          DropdownMenuItem(value: 'SWE201', child: Text('SWE201: Data Structures')),
-                          DropdownMenuItem(value: 'CEF205', child: Text('CEF205: Computer Architecture')),
-                          DropdownMenuItem(value: 'SWE203', child: Text('SWE203: OOP Java')),
+                          DropdownMenuItem(
+                            value: 'SWE201',
+                            child: Text('SWE201: Data Structures'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'CEF205',
+                            child: Text('CEF205: Computer Architecture'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'SWE203',
+                            child: Text('SWE203: OOP Java'),
+                          ),
                         ],
                         onChanged: (val) {
-                          if (val != null) setDialogState(() => selectedCourse = val);
+                          if (val != null)
+                            setDialogState(() => selectedCourse = val);
                         },
                       ),
                     ),
                     const SizedBox(height: 10),
-                    const Text('Announcement Title', style: TextStyle(color: AppColors.muted, fontSize: 11)),
+                    const Text(
+                      'Announcement Title',
+                      style: TextStyle(color: AppColors.muted, fontSize: 11),
+                    ),
                     const SizedBox(height: 4),
                     TextField(
                       controller: titleCtrl,
-                      style: const TextStyle(color: AppColors.onNavy, fontSize: 13),
+                      style: const TextStyle(
+                        color: AppColors.onNavy,
+                        fontSize: 13,
+                      ),
                       decoration: InputDecoration(
                         hintText: 'e.g. Lab Session Rescheduled',
-                        hintStyle: const TextStyle(color: AppColors.muted, fontSize: 12),
+                        hintStyle: const TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 12,
+                        ),
                         filled: true,
                         fillColor: AppColors.navy,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(6),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 10),
-                    const Text('Message Body', style: TextStyle(color: AppColors.muted, fontSize: 11)),
+                    const Text(
+                      'Message Body',
+                      style: TextStyle(color: AppColors.muted, fontSize: 11),
+                    ),
                     const SizedBox(height: 4),
                     TextField(
                       controller: messageCtrl,
                       maxLines: 4,
-                      style: const TextStyle(color: AppColors.onNavy, fontSize: 13),
+                      style: const TextStyle(
+                        color: AppColors.onNavy,
+                        fontSize: 13,
+                      ),
                       decoration: InputDecoration(
-                        hintText: 'Enter broadcast instructions for students...',
-                        hintStyle: const TextStyle(color: AppColors.muted, fontSize: 12),
+                        hintText:
+                            'Enter broadcast instructions for students...',
+                        hintStyle: const TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 12,
+                        ),
                         filled: true,
                         fillColor: AppColors.navy,
                         contentPadding: const EdgeInsets.all(10),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(6),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -162,9 +209,16 @@ class _StaffAnnouncementsPageState extends State<StaffAnnouncementsPage> {
                           activeColor: AppColors.gold,
                           checkColor: AppColors.navyDeep,
                           value: highPriority,
-                          onChanged: (val) => setDialogState(() => highPriority = val ?? false),
+                          onChanged: (val) =>
+                              setDialogState(() => highPriority = val ?? false),
                         ),
-                        const Text('Mark as High Priority Alert', style: TextStyle(color: AppColors.onNavy, fontSize: 12)),
+                        const Text(
+                          'Mark as High Priority Alert',
+                          style: TextStyle(
+                            color: AppColors.onNavy,
+                            fontSize: 12,
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -173,7 +227,10 @@ class _StaffAnnouncementsPageState extends State<StaffAnnouncementsPage> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Cancel', style: TextStyle(color: AppColors.muted)),
+                  child: const Text(
+                    'Cancel',
+                    style: TextStyle(color: AppColors.muted),
+                  ),
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
@@ -204,11 +261,16 @@ class _StaffAnnouncementsPageState extends State<StaffAnnouncementsPage> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         backgroundColor: const Color(0xFF0F5132),
-                        content: Text('Announcement broadcasted to $selectedCourse students.'),
+                        content: Text(
+                          'Announcement broadcasted to $selectedCourse students.',
+                        ),
                       ),
                     );
                   },
-                  child: const Text('Broadcast Now', style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: const Text(
+                    'Broadcast Now',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ],
             );
@@ -222,7 +284,9 @@ class _StaffAnnouncementsPageState extends State<StaffAnnouncementsPage> {
     showModalBottomSheet(
       context: context,
       backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
       builder: (ctx) {
         return Padding(
           padding: const EdgeInsets.all(20),
@@ -234,40 +298,71 @@ class _StaffAnnouncementsPageState extends State<StaffAnnouncementsPage> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
-                      color: notice.isPriority ? const Color(0xFF5E1717) : AppColors.navy,
+                      color: notice.isPriority
+                          ? const Color(0xFF5E1717)
+                          : AppColors.navy,
                       borderRadius: BorderRadius.circular(4),
-                      border: Border.all(color: notice.isPriority ? const Color(0xFFF87171) : AppColors.gold),
+                      border: Border.all(
+                        color: notice.isPriority
+                            ? const Color(0xFFF87171)
+                            : AppColors.gold,
+                      ),
                     ),
                     child: Text(
                       notice.target,
                       style: TextStyle(
-                        color: notice.isPriority ? const Color(0xFFF87171) : AppColors.gold,
+                        color: notice.isPriority
+                            ? const Color(0xFFF87171)
+                            : AppColors.gold,
                         fontSize: 10.5,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
-                  Text(notice.date, style: const TextStyle(color: AppColors.muted, fontSize: 11)),
+                  Text(
+                    notice.date,
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 11,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
               Text(
                 notice.title,
-                style: const TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  color: AppColors.onNavy,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 4),
-              Text('Issued by: ${notice.author}', style: const TextStyle(color: AppColors.gold, fontSize: 11.5)),
+              Text(
+                'Issued by: ${notice.author}',
+                style: const TextStyle(color: AppColors.gold, fontSize: 11.5),
+              ),
               const Divider(color: AppColors.border, height: 20),
               Text(
                 notice.content,
-                style: const TextStyle(color: AppColors.onNavy, fontSize: 13, height: 1.45),
+                style: const TextStyle(
+                  color: AppColors.onNavy,
+                  fontSize: 13,
+                  height: 1.45,
+                ),
               ),
               if (notice.attachmentName != null) ...[
                 const SizedBox(height: 14),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.navy,
                     borderRadius: BorderRadius.circular(8),
@@ -275,20 +370,36 @@ class _StaffAnnouncementsPageState extends State<StaffAnnouncementsPage> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.picture_as_pdf, color: AppColors.gold, size: 20),
+                      const Icon(
+                        Icons.picture_as_pdf,
+                        color: AppColors.gold,
+                        size: 20,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           notice.attachmentName!,
-                          style: const TextStyle(color: AppColors.gold, fontSize: 12, fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                            color: AppColors.gold,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.download, color: AppColors.gold, size: 18),
+                        icon: const Icon(
+                          Icons.download,
+                          color: AppColors.gold,
+                          size: 18,
+                        ),
                         onPressed: () {
                           Navigator.pop(ctx);
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Downloading ${notice.attachmentName}...')),
+                            SnackBar(
+                              content: Text(
+                                'Downloading ${notice.attachmentName}...',
+                              ),
+                            ),
                           );
                         },
                       ),
@@ -306,8 +417,10 @@ class _StaffAnnouncementsPageState extends State<StaffAnnouncementsPage> {
   @override
   Widget build(BuildContext context) {
     final filtered = _notices.where((n) {
-      if (_selectedFilter == 'Faculty Circulars') return n.target == 'Faculty Wide';
-      if (_selectedFilter == 'My Course Broadcasts') return n.target != 'Faculty Wide';
+      if (_selectedFilter == 'Faculty Circulars')
+        return n.target == 'Faculty Wide';
+      if (_selectedFilter == 'My Course Broadcasts')
+        return n.target != 'Faculty Wide';
       return true;
     }).toList();
 
@@ -318,7 +431,11 @@ class _StaffAnnouncementsPageState extends State<StaffAnnouncementsPage> {
         elevation: 0,
         title: const Text(
           'Faculty Notices & Announcements',
-          style: TextStyle(color: AppColors.onNavy, fontSize: 16, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: AppColors.onNavy,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         actions: [
           if (widget.isAuthorizedToPost)
@@ -359,55 +476,99 @@ class _StaffAnnouncementsPageState extends State<StaffAnnouncementsPage> {
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: notice.isPriority ? const Color(0xFFEF4444) : AppColors.border,
+                      color: notice.isPriority
+                          ? const Color(0xFFEF4444)
+                          : AppColors.border,
                       width: notice.isPriority ? 1.2 : 0.8,
                     ),
                   ),
-                  child: ListTile(
-                    onTap: () => _showNoticeDetailModal(notice),
-                    contentPadding: const EdgeInsets.all(12),
-                    title: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: AppColors.navy,
-                            borderRadius: BorderRadius.circular(4),
+                  child: Material(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(10),
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      onTap: () => _showNoticeDetailModal(notice),
+                      contentPadding: const EdgeInsets.all(12),
+                      title: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.navy,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              notice.target,
+                              style: const TextStyle(
+                                color: AppColors.gold,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
-                          child: Text(notice.target, style: const TextStyle(color: AppColors.gold, fontSize: 10, fontWeight: FontWeight.bold)),
-                        ),
-                        Text(notice.date, style: const TextStyle(color: AppColors.muted, fontSize: 10.5)),
-                      ],
-                    ),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: 6),
-                        Text(
-                          notice.title,
-                          style: const TextStyle(color: AppColors.onNavy, fontSize: 13.5, fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          notice.content,
-                          style: const TextStyle(color: AppColors.muted, fontSize: 11.5),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        if (notice.attachmentName != null) ...[
-                          const SizedBox(height: 6),
-                          Row(
-                            children: [
-                              const Icon(Icons.attachment, size: 12, color: AppColors.gold),
-                              const SizedBox(width: 4),
-                              Text(notice.attachmentName!, style: const TextStyle(color: AppColors.gold, fontSize: 10.5)),
-                            ],
+                          Text(
+                            notice.date,
+                            style: const TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 10.5,
+                            ),
                           ),
                         ],
-                      ],
+                      ),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 6),
+                          Text(
+                            notice.title,
+                            style: const TextStyle(
+                              color: AppColors.onNavy,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            notice.content,
+                            style: const TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 11.5,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (notice.attachmentName != null) ...[
+                            const SizedBox(height: 6),
+                            Row(
+                              children: [
+                                const Icon(
+                                  Icons.attachment,
+                                  size: 12,
+                                  color: AppColors.gold,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  notice.attachmentName!,
+                                  style: const TextStyle(
+                                    color: AppColors.gold,
+                                    fontSize: 10.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
+                      trailing: const Icon(
+                        Icons.arrow_forward_ios,
+                        size: 12,
+                        color: AppColors.muted,
+                      ),
                     ),
-                    trailing: const Icon(Icons.arrow_forward_ios, size: 12, color: AppColors.muted),
                   ),
                 );
               },
@@ -420,7 +581,10 @@ class _StaffAnnouncementsPageState extends State<StaffAnnouncementsPage> {
               backgroundColor: AppColors.gold,
               foregroundColor: AppColors.navyDeep,
               icon: const Icon(Icons.add_comment),
-              label: const Text('New Notice', style: TextStyle(fontWeight: FontWeight.bold)),
+              label: const Text(
+                'New Notice',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
               onPressed: _showCreateAnnouncementDialog,
             )
           : null,

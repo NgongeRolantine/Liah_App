@@ -11,7 +11,8 @@ class StudentNotificationsPage extends StatefulWidget {
   const StudentNotificationsPage({super.key});
 
   @override
-  State<StudentNotificationsPage> createState() => _StudentNotificationsPageState();
+  State<StudentNotificationsPage> createState() =>
+      _StudentNotificationsPageState();
 }
 
 class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
@@ -19,7 +20,8 @@ class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
     {
       'id': 'notif-1',
       'title': 'Course Registration Deadline Approaching',
-      'message': 'Course registration for First Semester closes in 3 days. Please finalize your enrollment.',
+      'message':
+          'Course registration for First Semester closes in 3 days. Please finalize your enrollment.',
       'timestamp': '2 hours ago',
       'isRead': false,
       'destination': 'registration',
@@ -28,7 +30,8 @@ class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
     {
       'id': 'notif-2',
       'title': 'Bursary Payment Slip Verified',
-      'message': 'Your Mobile Money tuition payment of 100,000 XAF (Ref: LIAH-PAY-2026-1002) has been audited and approved.',
+      'message':
+          'Your Mobile Money tuition payment of 100,000 XAF (Ref: LIAH-PAY-2026-1002) has been audited and approved.',
       'timestamp': 'Yesterday at 14:32',
       'isRead': false,
       'destination': 'fees',
@@ -37,7 +40,8 @@ class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
     {
       'id': 'notif-3',
       'title': 'Timetable Schedule Notice',
-      'message': 'Lectures for SWE201 on Thursday will take place in Amphi 250 instead of Lab 3.',
+      'message':
+          'Lectures for SWE201 on Thursday will take place in Amphi 250 instead of Lab 3.',
       'timestamp': '2 days ago',
       'isRead': true,
       'destination': 'timetable',
@@ -46,7 +50,8 @@ class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
     {
       'id': 'notif-4',
       'title': 'Continuous Assessment (CA) Marks Published',
-      'message': 'CA marks for SWE203 have been uploaded by Engr. Divine Mbella. Check your score sheet.',
+      'message':
+          'CA marks for SWE203 have been uploaded by Engr. Divine Mbella. Check your score sheet.',
       'timestamp': '4 days ago',
       'isRead': true,
       'destination': 'results',
@@ -55,7 +60,8 @@ class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
     {
       'id': 'notif-5',
       'title': 'Official Notice: Inter-University Sports',
-      'message': 'Tryouts for university sports teams have commenced. Review guidelines on the board.',
+      'message':
+          'Tryouts for university sports teams have commenced. Review guidelines on the board.',
       'timestamp': '1 week ago',
       'isRead': true,
       'destination': 'announcements',
@@ -114,22 +120,38 @@ class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
       appBar: AppBar(
         backgroundColor: AppColors.navy,
         elevation: 0,
-        title: const Text('Notifications', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+        title: const Text(
+          'Notifications',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+        ),
         actions: [
           if (unreadCount > 0)
             TextButton(
               onPressed: _markAllAsRead,
-              child: const Text('Mark All Read', style: TextStyle(color: AppColors.gold, fontSize: 12, fontWeight: FontWeight.bold)),
+              child: const Text(
+                'Mark All Read',
+                style: TextStyle(
+                  color: AppColors.gold,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
         ],
       ),
       body: SafeArea(
         child: _notifications.isEmpty
             ? const Center(
-                child: Text('You have no notifications at this time.', style: TextStyle(color: AppColors.muted)),
+                child: Text(
+                  'You have no notifications at this time.',
+                  style: TextStyle(color: AppColors.muted),
+                ),
               )
             : ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 itemCount: _notifications.length,
                 itemBuilder: (context, i) {
                   final notif = _notifications[i];
@@ -141,56 +163,88 @@ class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
                       color: AppColors.surface,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: isRead ? AppColors.border : AppColors.gold.withValues(alpha: 0.6),
+                        color: isRead
+                            ? AppColors.border
+                            : AppColors.gold.withValues(alpha: 0.6),
                         width: isRead ? 0.8 : 1.2,
                       ),
                     ),
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                      leading: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: AppColors.navy,
-                          borderRadius: BorderRadius.circular(8),
+                    child: Material(
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(10),
+                      clipBehavior: Clip.antiAlias,
+                      child: ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 6,
                         ),
-                        child: Icon(
-                          notif['icon'] as IconData,
-                          color: isRead ? AppColors.muted : AppColors.gold,
-                          size: 20,
+                        leading: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: AppColors.navy,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Icon(
+                            notif['icon'] as IconData,
+                            color: isRead ? AppColors.muted : AppColors.gold,
+                            size: 20,
+                          ),
                         ),
-                      ),
-                      title: Row(
-                        children: [
-                          if (!isRead)
-                            Container(
-                              width: 6,
-                              height: 6,
-                              margin: const EdgeInsets.only(right: 6),
-                              decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.gold),
-                            ),
-                          Expanded(
-                            child: Text(
-                              notif['title'],
-                              style: TextStyle(
-                                color: AppColors.onNavy,
-                                fontWeight: isRead ? FontWeight.w600 : FontWeight.bold,
-                                fontSize: 13,
+                        title: Row(
+                          children: [
+                            if (!isRead)
+                              Container(
+                                width: 6,
+                                height: 6,
+                                margin: const EdgeInsets.only(right: 6),
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: AppColors.gold,
+                                ),
+                              ),
+                            Expanded(
+                              child: Text(
+                                notif['title'],
+                                style: TextStyle(
+                                  color: AppColors.onNavy,
+                                  fontWeight: isRead
+                                      ? FontWeight.w600
+                                      : FontWeight.bold,
+                                  fontSize: 13,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: 3),
+                            Text(
+                              notif['message'],
+                              style: const TextStyle(
+                                color: AppColors.muted,
+                                fontSize: 11.5,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              notif['timestamp'],
+                              style: const TextStyle(
+                                color: AppColors.gold,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                        trailing: const Icon(
+                          Icons.arrow_forward_ios,
+                          size: 12,
+                          color: AppColors.muted,
+                        ),
+                        onTap: () => _openDestination(notif),
                       ),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const SizedBox(height: 3),
-                          Text(notif['message'], style: const TextStyle(color: AppColors.muted, fontSize: 11.5)),
-                          const SizedBox(height: 4),
-                          Text(notif['timestamp'], style: const TextStyle(color: AppColors.gold, fontSize: 10, fontWeight: FontWeight.w600)),
-                        ],
-                      ),
-                      trailing: const Icon(Icons.arrow_forward_ios, size: 12, color: AppColors.muted),
-                      onTap: () => _openDestination(notif),
                     ),
                   );
                 },

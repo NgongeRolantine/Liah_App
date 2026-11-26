@@ -305,38 +305,46 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
             ],
           ),
           const SizedBox(height: 14),
-          Wrap(
-            spacing: 4,
-            runSpacing: 8,
-            children: [
-              SizedBox(
-                width: 92,
-                child: _buildMetricItem(
-                  label: 'CURRENT GPA',
-                  value: '3.68',
-                  subtext: 'Scale of 4.00',
-                  color: AppColors.gold,
-                ),
-              ),
-              Container(width: 1, height: 40, color: AppColors.border),
-              Expanded(
-                child: _buildMetricItem(
-                  label: 'CUMULATIVE CGPA',
-                  value: '3.62',
-                  subtext: 'First Class Honors',
-                  color: AppColors.onNavy,
-                ),
-              ),
-              Container(width: 1, height: 40, color: AppColors.border),
-              Expanded(
-                child: _buildMetricItem(
-                  label: 'CREDITS EARNED',
-                  value: '48 / 120',
-                  subtext: 'Norm 100%',
-                  color: AppColors.onNavy,
-                ),
-              ),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final columnCount = constraints.maxWidth < 280 ? 2 : 3;
+              final metricWidth =
+                  (constraints.maxWidth - 8 * (columnCount - 1)) / columnCount;
+
+              return Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  SizedBox(
+                    width: metricWidth,
+                    child: _buildMetricItem(
+                      label: 'CURRENT GPA',
+                      value: '3.68',
+                      subtext: 'Scale of 4.00',
+                      color: AppColors.gold,
+                    ),
+                  ),
+                  SizedBox(
+                    width: metricWidth,
+                    child: _buildMetricItem(
+                      label: 'CUMULATIVE CGPA',
+                      value: '3.62',
+                      subtext: 'First Class Honors',
+                      color: AppColors.onNavy,
+                    ),
+                  ),
+                  SizedBox(
+                    width: metricWidth,
+                    child: _buildMetricItem(
+                      label: 'CREDITS EARNED',
+                      value: '48 / 120',
+                      subtext: 'Norm 100%',
+                      color: AppColors.onNavy,
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ],
       ),

@@ -767,103 +767,110 @@ class _CourseRegistrationPageState extends State<CourseRegistrationPage> {
                               width: isSelected ? 1.5 : 0.8,
                             ),
                           ),
-                          child: ListTile(
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 4,
-                            ),
-                            leading: Checkbox(
-                              activeColor: AppColors.gold,
-                              checkColor: AppColors.navyDeep,
-                              value: isAlreadyRegistered || isSelected,
-                              onChanged:
-                                  (isAlreadyRegistered || isBlocked || isClosed)
-                                  ? null
-                                  : (_) => _toggleSelection(course),
-                            ),
-                            title: Row(
-                              children: [
-                                Text(
-                                  course.code,
-                                  style: const TextStyle(
-                                    color: AppColors.gold,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    course.title,
+                          child: Material(
+                            color: Colors.transparent,
+                            borderRadius: BorderRadius.circular(10),
+                            clipBehavior: Clip.antiAlias,
+                            child: ListTile(
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 4,
+                              ),
+                              leading: Checkbox(
+                                activeColor: AppColors.gold,
+                                checkColor: AppColors.navyDeep,
+                                value: isAlreadyRegistered || isSelected,
+                                onChanged:
+                                    (isAlreadyRegistered ||
+                                        isBlocked ||
+                                        isClosed)
+                                    ? null
+                                    : (_) => _toggleSelection(course),
+                              ),
+                              title: Row(
+                                children: [
+                                  Text(
+                                    course.code,
                                     style: const TextStyle(
-                                      color: AppColors.onNavy,
+                                      color: AppColors.gold,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13,
                                     ),
-                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                ),
-                              ],
-                            ),
-                            subtitle: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const SizedBox(height: 4),
-                                Text(
-                                  '${course.lecturer} • ${course.credits} Credits',
-                                  style: const TextStyle(
-                                    color: AppColors.muted,
-                                    fontSize: 11.5,
-                                  ),
-                                ),
-                                if (course.prerequisite != null) ...[
-                                  const SizedBox(height: 3),
-                                  InkWell(
-                                    onTap: () =>
-                                        _showPrerequisiteDetails(course),
-                                    child: Row(
-                                      children: [
-                                        const Icon(
-                                          Icons.info_outline,
-                                          size: 12,
-                                          color: AppColors.gold,
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Expanded(
-                                          child: Text(
-                                            'Prereq: ${course.prerequisite!}',
-                                            style: const TextStyle(
-                                              color: AppColors.gold,
-                                              fontSize: 10.5,
-                                              decoration:
-                                                  TextDecoration.underline,
-                                            ),
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                      ],
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      course.title,
+                                      style: const TextStyle(
+                                        color: AppColors.onNavy,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                 ],
-                              ],
-                            ),
-                            trailing: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
                               ),
-                              decoration: BoxDecoration(
-                                color: badgeColor,
-                                borderRadius: BorderRadius.circular(6),
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '${course.lecturer} • ${course.credits} Credits',
+                                    style: const TextStyle(
+                                      color: AppColors.muted,
+                                      fontSize: 11.5,
+                                    ),
+                                  ),
+                                  if (course.prerequisite != null) ...[
+                                    const SizedBox(height: 3),
+                                    InkWell(
+                                      onTap: () =>
+                                          _showPrerequisiteDetails(course),
+                                      child: Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.info_outline,
+                                            size: 12,
+                                            color: AppColors.gold,
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Expanded(
+                                            child: Text(
+                                              'Prereq: ${course.prerequisite!}',
+                                              style: const TextStyle(
+                                                color: AppColors.gold,
+                                                fontSize: 10.5,
+                                                decoration:
+                                                    TextDecoration.underline,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ],
                               ),
-                              child: Text(
-                                statusLabel,
-                                style: TextStyle(
-                                  color: isSelected
-                                      ? AppColors.navyDeep
-                                      : Colors.white,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
+                              trailing: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: badgeColor,
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  statusLabel,
+                                  style: TextStyle(
+                                    color: isSelected
+                                        ? AppColors.navyDeep
+                                        : Colors.white,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ),
                             ),

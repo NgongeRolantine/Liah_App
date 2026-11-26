@@ -394,7 +394,7 @@ class _StaffCoursesPageState extends State<StaffCoursesPage> {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            '${course.enrolledCount} Students',
+                            '${course.enrolledCount} Students Enrolled',
                             style: const TextStyle(
                               color: AppColors.gold,
                               fontSize: 11.5,
